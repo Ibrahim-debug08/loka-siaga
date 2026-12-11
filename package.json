@@ -1,0 +1,26 @@
+{
+  "name": "loka-siaga",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LOKA-SIAGA — Platform Aksi & Ketangguhan Komunitas Multi-Bahaya Geologi",
+  "workspaces": [
+    "packages/*",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build:shared": "npm run build --workspace @loka/shared",
+    "dev:backend": "npm run build:shared && npm run dev --workspace @loka/backend",
+    "dev:frontend": "npm run build:shared && npm run dev --workspace @loka/frontend",
+    "build": "npm run build:shared && npm run build --workspace @loka/backend && npm run build --workspace @loka/frontend",
+    "verify": "npm run build:shared && npm run typecheck --workspace @loka/backend && npm run test --workspace @loka/backend && npm run build --workspace @loka/backend && npm run typecheck --workspace @loka/frontend && npm run build --workspace @loka/frontend",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.2.0": true,
+    "esbuild@0.28.2": true
+  }
+}

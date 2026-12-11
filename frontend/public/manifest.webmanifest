@@ -1,0 +1,24 @@
+{
+  "name": "LOKA-SIAGA — Peta Multi-Bahaya Geologi",
+  "short_name": "LOKA-SIAGA",
+  "description": "Platform aksi dan ketangguhan komunitas multi-bahaya geologi. Data demonstrasi berbasis MAGMA Indonesia, PVMBG.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F3EE",
+  "theme_color": "#171715",
+  "categories": ["education", "utilities", "weather"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Radar Jarak", "url": "/jarak", "description": "Hitung jarak bahaya dari rumah" },
+    { "name": "Panduan Mitigasi", "url": "/panduan", "description": "Langkah sebelum, saat, sesudah bencana" },
+    { "name": "Kartu Siaga", "url": "/kartu-siaga", "description": "Kartu darurat keluarga siap cetak" }
+  ]
+}

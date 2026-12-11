@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+dist/
+.next/
+out/
+*.tsbuildinfo
+backend/var/
+coverage/
+frontend/public/maplibre/
+.DS_Store
+npm-debug.log*

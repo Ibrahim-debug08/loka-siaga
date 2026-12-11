@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LOKA-SIAGA">
+  <rect width="64" height="64" rx="2" fill="#171715"/>
+  <g fill="none" stroke="#F5F3EE" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M11 3H3V11"/>
+    <path d="M53 3H61V11"/>
+    <path d="M61 53V61H53"/>
+    <path d="M11 61H3V53"/>
+  </g>
+  <g fill="none" stroke="#F5F3EE" stroke-linejoin="round">
+    <path d="M32 12 45 16 52 27 49 41 39 51 24 50 13 39 14 24 22 14Z" stroke-width="1.9" opacity=".95"/>
+    <path d="M32 20 41 23 46 31 44 39 36 46 26 44 18 37 19 28 25 22Z" stroke-width="1.7" opacity=".72"/>
+    <path d="M32 28 37 32 39 37 34 42 28 40 24 35 26 30Z" stroke-width="1.5" opacity=".55"/>
+  </g>
+  <path d="M32 31 37 40H27Z" fill="#F5F3EE"/>
+</svg>
