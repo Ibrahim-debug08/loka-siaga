@@ -125,6 +125,34 @@ export const HAZARD_SOP: Record<HazardKind, HazardSop> = {
       ],
     },
   },
+  tornado: {
+    title: "Angin Puting Beliung",
+    summary:
+      "Puting beliung bersifat lokal, cepat, dan sulit diprediksi. Pantau peringatan cuaca resmi BMKG; aplikasi ini bukan kanal peringatan resmi.",
+    sections: {
+      before: [
+        "Kenali tanda awan gelap menjulang, angin berputar, dan bunyi gemuruh; segera masuk bangunan permanen.",
+        "Tentukan ruang aman di lantai dasar tanpa jendela, seperti kamar mandi atau gudang di tengah rumah.",
+        "Pangkas dahan yang mengarah ke atap dan kencangkan benda ringan di halaman.",
+        "Simpan tas siaga, senter, dan peluit di ruang aman; jauhkan dari jendela.",
+        "Pantau peringatan cuaca resmi BMKG dan kanal pemerintah daerah.",
+      ],
+      during: [
+        "Masuk ke bangunan permanen, ke ruang tengah lantai dasar; jauhi jendela, kaca, dan pintu luar.",
+        "Jika di luar, jauhi pohon, tiang listrik, papan reklame, dan bangunan ringan.",
+        "Berlindung di parit atau tanah rendah sambil melindungi kepala; jangan berada di bawah jembatan.",
+        "Jika di dalam kendaraan, berhenti menjauh dari pohon dan tiang; cari bangunan permanen atau tempat rendah.",
+        "Jangan menyalakan api atau menyentuh kabel listrik yang jatuh.",
+      ],
+      after: [
+        "Waspadai kabel listrik jatuh, puing tajam, dan bangunan yang belum stabil.",
+        "Periksa luka dan bantu tetangga, terutama lansia dan difabel.",
+        "Catat kerusakan rumah dan laporkan ke pemerintah desa atau posko.",
+        "Jangan menyebarkan foto atau klaim tanpa sumber resmi.",
+        "Ikuti arahan petugas sebelum memperbaiki atap atau struktur yang rusak.",
+      ],
+    },
+  },
 };
 
 export const BAG_ITEMS = [
@@ -149,4 +177,4 @@ export const EMERGENCY_NUMBERS = [
 ] as const;
 
 export const SOP_DISCLAIMER =
-  "Ringkasan edukasi umum, bukan prosedur resmi. Ikuti selalu arahan pemerintah daerah, BPBD, dan PVMBG.";
+  "Ringkasan edukasi umum, bukan prosedur resmi. Ikuti selalu arahan pemerintah daerah, BPBD, BMKG, dan PVMBG.";

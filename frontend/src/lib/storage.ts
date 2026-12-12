@@ -3,6 +3,7 @@ export const STORAGE_KEYS = {
   hazardSnapshot: "loka.hazards.snapshot.v1",
   poskoSnapshot: "loka.poskos.snapshot.v1",
   checklist: (kind: string) => `loka.checklist.v1.${kind}`,
+  watchlist: "loka.watchlist.v1",
   bag: "loka.bag.v1",
   contacts: "loka.contacts.v1",
 } as const;

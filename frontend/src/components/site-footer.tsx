@@ -8,8 +8,8 @@ export function SiteFooter() {
         <div>
           <LokaSiagaLogo variant="full" markClassName="h-9 w-9" />
           <p className="mt-3 max-w-xs text-[12px] leading-relaxed text-ash">
-            Platform aksi dan ketangguhan komunitas untuk menghadapi bahaya geologi: gunungapi, gempabumi, tsunami,
-            dan gerakan tanah.
+            Platform aksi dan ketangguhan komunitas untuk menghadapi bahaya geologi dan cuaca ekstrem: gunungapi,
+            gempabumi, tsunami, gerakan tanah, dan angin puting beliung.
           </p>
           <p className="mt-3 border-l-2 border-ink pl-2 text-[11px] leading-relaxed text-ash">
             Aplikasi ini bukan merupakan kanal peringatan resmi PVMBG. Selalu ikuti arahan pemerintah dan kanal resmi.
@@ -21,6 +21,9 @@ export function SiteFooter() {
           <ul className="mt-2 space-y-1.5 text-[12px] text-ash">
             <li>
               <span className="font-semibold text-ink">MAGMA Indonesia, PVMBG</span> — data demonstrasi
+            </li>
+            <li>
+              <span className="font-semibold text-ink">BMKG</span> — rujukan cuaca untuk puting beliung
             </li>
             <li>
               Peta:{" "}

@@ -3,7 +3,7 @@ import { Simulator } from "@/components/simulator";
 
 export const metadata: Metadata = {
   title: "Simulator Mitigasi",
-  description: "Latihan literasi mitigasi empat skenario bahaya geologi.",
+  description: "Latihan literasi mitigasi lima skenario bahaya.",
 };
 
 export default function SimulatorPage() {

@@ -195,19 +195,25 @@ export function HazardMap({
     }
   }, [ready, items, activeKinds, selectedId]);
 
-  // Radius rekomendasi sumber untuk gunungapi terpilih (bila layer gunungapi aktif).
+  // Radius rekomendasi sumber untuk gunungapi / radius dampak puting beliung terpilih.
   const selectedRadius = useMemo(() => {
-    if (!activeKinds.includes("volcano")) return null;
     const item = items.find((h) => h.id === selectedId);
-    if (!item || item.kind !== "volcano") return null;
-    if (item.safe_radius_km === null || item.safe_radius_km <= 0) return null;
-    return item;
+    if (!item) return null;
+    if (item.kind === "volcano" && activeKinds.includes("volcano")) {
+      if (item.safe_radius_km === null || item.safe_radius_km <= 0) return null;
+      return { lat: item.lat, lng: item.lng, radiusKm: item.safe_radius_km };
+    }
+    if (item.kind === "tornado" && activeKinds.includes("tornado")) {
+      if (item.damage_radius_km === null || item.damage_radius_km <= 0) return null;
+      return { lat: item.lat, lng: item.lng, radiusKm: item.damage_radius_km };
+    }
+    return null;
   }, [items, selectedId, activeKinds]);
 
   useEffect(() => {
     if (!ready || !mapRef.current) return;
     const source = mapRef.current.getSource("source-radius") as GeoJSONSource | undefined;
-    const radiusKm = selectedRadius?.safe_radius_km ?? 0;
+    const radiusKm = selectedRadius?.radiusKm ?? 0;
     source?.setData({
       type: "FeatureCollection",
       features:

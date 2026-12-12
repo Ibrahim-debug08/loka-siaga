@@ -1,6 +1,6 @@
 # LOKA-SIAGA
 
-**Platform Aksi & Ketangguhan Komunitas Multi-Bahaya Geologi.** Demo aplikasi web untuk gunungapi, gempabumi, tsunami, dan gerakan tanah: peta multi-bahaya, radar jarak dari rumah, ceklis mitigasi, direktori posko relawan, kartu siaga keluarga siap cetak, dan simulator literasi.
+**Platform Aksi & Ketangguhan Komunitas Multi-Bahaya Geologi.** Demo aplikasi web untuk gunungapi, gempabumi, tsunami, gerakan tanah, dan angin puting beliung: peta multi-bahaya, radar jarak dari rumah, ceklis mitigasi, direktori posko relawan, kartu siaga keluarga siap cetak, dan simulator literasi.
 
 > **Aplikasi ini bukan merupakan kanal peringatan resmi PVMBG.** Data pada mode default adalah **data demonstrasi**, bukan status terkini. Selalu ikuti kanal resmi PVMBG, BMKG, BPBD, dan pemerintah daerah.
 
@@ -10,17 +10,17 @@ Ekosistem 100% open source dengan lisensi permisif; tanpa layanan berbayar, tanp
 
 | Halaman | Isi |
 | --- | --- |
-| `/` | Peta MapLibre + OpenTopoMap/OSM, empat lapisan bahaya, panel detail, daftar kejadian, atribusi sumber dan disclaimer |
+| `/` | Peta MapLibre + OpenTopoMap/OSM, lima lapisan bahaya, filter pantauan dan radius rumah, panel detail, daftar kejadian, atribusi sumber dan disclaimer |
 | `/jarak` | Pilih titik rumah (peta/geolokasi, disimpan lokal), jarak Haversine ke bahaya terdekat, cincin 5/10/25 km, ceklis SOP per jenis bahaya |
-| `/panduan` | Langkah sebelum/saat/sesudah untuk empat bahaya, isi tas siaga, nomor darurat; tersedia offline |
+| `/panduan` | Langkah sebelum/saat/sesudah untuk lima bahaya, isi tas siaga, nomor darurat; tersedia offline |
 | `/posko` | Direktori posko relawan: kapasitas, status jalur, logistik, kontak, foto |
 | `/posko/kelola` | Dashboard terlindungi: CRUD posko milik sendiri/admin + unggah/hapus foto (JPEG/PNG/WebP, maks 2 MB) |
 | `/kartu-siaga` | Kartu darurat keluarga ukuran A5 siap cetak + QR berisi ringkasan rencana |
-| `/simulator` | Empat skenario keputusan (gunungapi, gempabumi, tsunami, gerakan tanah) dengan umpan balik |
+| `/simulator` | Lima skenario keputusan (gunungapi, gempabumi, tsunami, gerakan tanah, puting beliung) dengan umpan balik |
 | `/masuk`, `/daftar` | Login/registrasi relawan; registrasi publik selalu berperan `relawan` |
 | `/tentang` | Atribusi, privasi, lisensi, cara kerja data |
 
-Tambahan: PWA (manifest + service worker + cache tile peta untuk area yang pernah dibuka), radius rekomendasi sumber gunungapi di peta, jarak kejadian dari lokasi rumah, tombol geolokasi di peta, banner offline/kedaluwarsa yang jujur, snapshot data bahaya di `localStorage`, CSP dan header keamanan, desain "Swiss Emergency Cartography" dengan font self-host.
+Tambahan: PWA (manifest + service worker + cache tile peta untuk area yang pernah dibuka), radius rekomendasi sumber gunungapi dan radius dampak puting beliung di peta, **pantauan lokal** (bintang per kejadian, filter "Pantauan"), **filter radius rumah** (≤25/50/100 km), jarak kejadian dari lokasi rumah, tombol geolokasi di peta, banner offline/kedaluwarsa yang jujur, snapshot data bahaya di `localStorage`, CSP dan header keamanan, desain "Swiss Emergency Cartography" dengan font self-host.
 
 ## Tumpukan
 
@@ -120,7 +120,7 @@ Browser
 
 - **Rahasia MAGMA tidak pernah dikirim ke frontend.** Frontend hanya memanggil API same-origin.
 - **Cache:** in-memory, TTL minimum 60 detik, single-flight; jika refresh gagal, data terakhir disajikan dengan `is_stale: true`.
-- **Provider:** mode `mock` menghasilkan empat jenis bahaya dengan nilai realistis; `data_mode: "demonstrasi"`. Mode `magma` memerlukan kredensial dan saat ini mengembalikan error eksplisit untuk fetch, bukan data palsu.
+- **Provider:** mode `mock` menghasilkan lima jenis bahaya dengan nilai realistis; `data_mode: "demonstrasi"`. Mode `magma` memerlukan kredensial dan saat ini mengembalikan error eksplisit untuk fetch, bukan data palsu.
 - **Status gunungapi tidak diubah:** label Level I–IV diambil apa adanya dari provider bersama `status_label`.
 - **Offline:** service worker menyimpan shell halaman dan aset; data bahaya/posko memakai snapshot `localStorage` dan selalu ditandai kedaluwarsa/offline.
 
@@ -144,7 +144,8 @@ Respons `/api/hazards`:
     "volcanoes": [],
     "earthquakes": [],
     "tsunamis": [],
-    "ground_movements": []
+    "ground_movements": [],
+    "tornadoes": []
   }
 }
 ```

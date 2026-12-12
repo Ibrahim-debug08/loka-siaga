@@ -226,6 +226,65 @@ function buildData(now: Date): HazardData {
         recommendation: "Data demonstrasi. Kosongkan rumah retak berat dan gunakan jalur alternatif.",
       },
     ],
+    tornadoes: [
+      {
+        id: "tr-2026-1212-01",
+        kind: "tornado",
+        name: "Puting Beliung Rancaekek",
+        lat: -6.97,
+        lng: 107.78,
+        province: "Jawa Barat",
+        location: "Kecamatan Rancaekek, Kabupaten Bandung",
+        status_label: "Awas",
+        level: 4,
+        max_wind_kmh: 120,
+        damage_radius_km: 2,
+        movement: "Timur laut, 20 km/jam",
+        published_at: t(8),
+        description:
+          "Data demonstrasi. Pusaran angin merusak atap rumah dan pohon pada jalur sempit. Puting beliung bersifat lokal dan berumur singkat. Pemantauan cuaca resmi berada di BMKG.",
+        recommendation:
+          "Data demonstrasi. Berlindung di ruang tengah bangunan permanen dan jauh dari jendela. Jauhi pohon, papan reklame, dan atap lemah.",
+      },
+      {
+        id: "tr-2026-1212-02",
+        kind: "tornado",
+        name: "Puting Beliung Deli Serdang",
+        lat: 3.55,
+        lng: 98.68,
+        province: "Sumatera Utara",
+        location: "Kecamatan Sunggal, Kabupaten Deli Serdang",
+        status_label: "Siaga",
+        level: 3,
+        max_wind_kmh: 90,
+        damage_radius_km: 1.5,
+        movement: "Timur, 15 km/jam",
+        published_at: t(42),
+        description:
+          "Data demonstrasi. Awan gelap menjulang dan angin kencang merobohkan bangunan ringan. Pemantauan cuaca resmi berada di BMKG.",
+        recommendation:
+          "Data demonstrasi. Amankan benda ringan di luar rumah dan siap berlindung di bangunan permanen bila angin menguat.",
+      },
+      {
+        id: "tr-2026-1212-03",
+        kind: "tornado",
+        name: "Puting Beliung Gowa",
+        lat: -5.21,
+        lng: 119.47,
+        province: "Sulawesi Selatan",
+        location: "Kecamatan Somba Opu, Kabupaten Gowa",
+        status_label: "Waspada",
+        level: 2,
+        max_wind_kmh: 75,
+        damage_radius_km: null,
+        movement: "Tenggara, 10 km/jam",
+        published_at: t(150),
+        description:
+          "Data demonstrasi. Angin kencang disertai hujan lebat terpantau di wilayah permukiman. Pemantauan cuaca resmi berada di BMKG.",
+        recommendation:
+          "Data demonstrasi. Pangkas dahan yang mengganggu atap dan periksa saluran air sebelum hujan berikutnya.",
+      },
+    ],
   };
 }
 
@@ -246,6 +305,7 @@ export class MockMagmaProvider implements MagmaProvider {
       ...data.earthquakes,
       ...data.tsunamis,
       ...data.ground_movements,
+      ...data.tornadoes,
     ];
     if (all.length === 0) throw new MagmaUpstreamError("Provider mock tidak menghasilkan data");
     const latest = all

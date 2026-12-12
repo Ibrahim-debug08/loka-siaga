@@ -1,13 +1,19 @@
+"use client";
+
 import type { HazardItem, HazardMeta } from "@loka/shared";
 import { HAZARD_KIND_LABEL } from "@loka/shared";
-import { MapPin, MoveUpRight } from "lucide-react";
+import { MapPin, MoveUpRight, Star } from "lucide-react";
 import { FieldCard, FieldGrid } from "./field-card";
 import { HazardStatusBadge } from "./hazard-status-badge";
 import { HazardKindGlyph } from "./hazard-kind-glyph";
 import { haversineKm, type LatLng } from "@/lib/geo";
+import { useWatchlist } from "@/lib/watchlist";
 import { formatCoord, formatDistance, formatMagnitude } from "@/lib/format";
 
 export function HazardDetail({ item, home = null }: { item: HazardItem; meta?: HazardMeta; home?: LatLng | null }) {
+  const { watched, toggle } = useWatchlist();
+  const isWatched = watched.has(item.id);
+
   return (
     <article className="panel overflow-hidden">
       <header className="border-b border-line px-3 py-2.5">
@@ -17,7 +23,21 @@ export function HazardDetail({ item, home = null }: { item: HazardItem; meta?: H
           </span>
           <HazardStatusBadge level={item.level} label={item.status_label} size="sm" />
         </div>
-        <h2 className="mt-1.5 font-heading text-lg font-bold leading-tight">{item.name}</h2>
+        <div className="mt-1.5 flex items-start justify-between gap-2">
+          <h2 className="font-heading text-lg font-bold leading-tight">{item.name}</h2>
+          <button
+            type="button"
+            aria-pressed={isWatched}
+            aria-label={isWatched ? `Hapus ${item.name} dari pantauan` : `Pantau ${item.name}`}
+            title={isWatched ? "Hapus dari pantauan" : "Tambah ke pantauan"}
+            onClick={() => toggle(item.id)}
+            className={`grid min-h-11 min-w-11 shrink-0 place-items-center border lg:min-h-8 lg:min-w-8 ${
+              isWatched ? "border-ink bg-ink text-canvas" : "border-line bg-surface text-ash hover:text-ink"
+            }`}
+          >
+            <Star size={14} fill={isWatched ? "currentColor" : "none"} aria-hidden />
+          </button>
+        </div>
         <p className="mt-1 flex items-start gap-1 text-xs text-ash">
           <MapPin size={12} className="mt-0.5 shrink-0" aria-hidden />
           <span>
@@ -76,6 +96,25 @@ export function HazardDetail({ item, home = null }: { item: HazardItem; meta?: H
             </>
           ) : null}
 
+          {item.kind === "tornado" ? (
+            <>
+              <FieldCard label="Kecepatan angin puncak" value={`${item.max_wind_kmh.toLocaleString("id-ID")} km/jam`} mono />
+              <FieldCard
+                label="Radius dampak sumber"
+                value={
+                  item.damage_radius_km !== null
+                    ? `${item.damage_radius_km.toLocaleString("id-ID")} km dari pusat`
+                    : "Tidak dicantumkan sumber"
+                }
+                mono={item.damage_radius_km !== null}
+                hint="Jalur puting beliung sempit, bukan zona aman melingkar."
+              />
+              <FieldCard label="Pergerakan pusaran" value={item.movement} />
+              <FieldCard label="Lokasi" value={item.location} />
+              <FieldCard label="Koordinat acuan" value={formatCoord(item.lat, item.lng)} mono />
+            </>
+          ) : null}
+
           {home ? (
             <FieldCard
               label="Jarak dari lokasi rumah"
@@ -93,6 +132,12 @@ export function HazardDetail({ item, home = null }: { item: HazardItem; meta?: H
             <p className="eyebrow">Rekomendasi sumber</p>
             <p className="mt-0.5 text-[13px] leading-relaxed text-ash">{item.recommendation}</p>
           </div>
+          {item.kind === "tornado" ? (
+            <p className="mt-2 border border-line bg-canvas px-2 py-1.5 text-[10px] leading-snug text-ash">
+              Pemantauan cuaca resmi berada di BMKG. Lapisan puting beliung ini adalah data demonstrasi, bukan peringatan
+              resmi.
+            </p>
+          ) : null}
         </div>
 
         <p className="mt-2 flex items-start gap-1 text-[10px] leading-snug text-ash">

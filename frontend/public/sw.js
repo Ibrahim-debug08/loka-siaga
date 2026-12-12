@@ -1,5 +1,5 @@
 /* LOKA-SIAGA service worker: app shell offline, data tetap dari localStorage. */
-const VERSION = "loka-v4";
+const VERSION = "loka-v5";
 const TILE_CACHE = `${VERSION}-tiles`;
 const TILE_HOSTS = ["a.tile.opentopomap.org", "b.tile.opentopomap.org", "c.tile.opentopomap.org", "tile.openstreetmap.org"];
 const MAX_TILES = 300;

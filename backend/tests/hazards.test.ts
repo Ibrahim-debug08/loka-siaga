@@ -13,7 +13,7 @@ describe("GET /api/hazards", () => {
     await built.close();
   });
 
-  it("mengembalikan empat jenis bahaya dengan atribusi wajib", async () => {
+  it("mengembalikan lima jenis bahaya dengan atribusi wajib", async () => {
     const res = await built.app.inject({ method: "GET", url: "/api/hazards" });
     expect(res.statusCode).toBe(200);
     const parsed = HazardResponseSchema.safeParse(res.json());
@@ -30,6 +30,7 @@ describe("GET /api/hazards", () => {
     expect(parsed.data.data.earthquakes.length).toBeGreaterThan(0);
     expect(parsed.data.data.tsunamis.length).toBeGreaterThan(0);
     expect(parsed.data.data.ground_movements.length).toBeGreaterThan(0);
+    expect(parsed.data.data.tornadoes.length).toBeGreaterThan(0);
   });
 
   it("memakai cache: cached_at stabil pada request kedua", async () => {

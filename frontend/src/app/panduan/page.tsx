@@ -6,7 +6,7 @@ import { PrintButton } from "@/components/print-button";
 
 export const metadata: Metadata = {
   title: "Panduan Mitigasi",
-  description: "Panduan mitigasi umum untuk gunungapi, gempabumi, tsunami, dan gerakan tanah.",
+  description: "Panduan mitigasi umum untuk gunungapi, gempabumi, tsunami, gerakan tanah, dan angin puting beliung.",
 };
 
 const SECTIONS = [

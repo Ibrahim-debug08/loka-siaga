@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { HazardData, HazardItem, HazardKind } from "@loka/shared";
 import { HAZARD_KIND_LABEL, HAZARD_KINDS } from "@loka/shared";
-import { ChevronDown, ChevronUp, RefreshCw, TriangleAlert } from "lucide-react";
+import { ChevronDown, ChevronUp, RefreshCw, Star, TriangleAlert } from "lucide-react";
 import { useHazards } from "@/lib/hazards";
 import { formatDateTimeWib, formatDistance } from "@/lib/format";
 import { haversineKm, type LatLng } from "@/lib/geo";
 import { useHomeLocation } from "@/lib/use-home";
+import { useWatchlist } from "@/lib/watchlist";
 import { HazardDetail } from "@/components/hazard-detail";
 import { ComplianceMetadataBar } from "@/components/compliance-metadata-bar";
 import { HazardStatusBadge, hazardColor } from "@/components/hazard-status-badge";
@@ -25,7 +26,13 @@ const HazardMap = dynamic(() => import("@/components/hazard-map").then((m) => m.
 });
 
 function flatten(data: HazardData): HazardItem[] {
-  return [...data.volcanoes, ...data.earthquakes, ...data.tsunamis, ...data.ground_movements];
+  return [
+    ...data.volcanoes,
+    ...data.earthquakes,
+    ...data.tsunamis,
+    ...data.ground_movements,
+    ...data.tornadoes,
+  ];
 }
 
 function sortItems(items: HazardItem[]): HazardItem[] {
@@ -40,11 +47,17 @@ function HazardFilters({
   counts,
   activeKinds,
   onToggle,
+  watchCount,
+  watchOnly,
+  onToggleWatch,
   className = "",
 }: {
   counts: Record<HazardKind, number>;
   activeKinds: HazardKind[];
   onToggle: (kind: HazardKind) => void;
+  watchCount: number;
+  watchOnly: boolean;
+  onToggleWatch: () => void;
   className?: string;
 }) {
   return (
@@ -77,6 +90,51 @@ function HazardFilters({
           </button>
         );
       })}
+      <span aria-hidden className="mx-0.5 w-px shrink-0 self-stretch bg-line" />
+      <button
+        type="button"
+        aria-pressed={watchOnly}
+        onClick={onToggleWatch}
+        className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition-colors lg:min-h-10 ${
+          watchOnly
+            ? "border-ink bg-ink text-canvas"
+            : "border-transparent bg-transparent text-ash hover:border-line hover:text-ink"
+        }`}
+      >
+        <Star size={14} fill={watchOnly ? "currentColor" : "none"} aria-hidden />
+        <span className="whitespace-nowrap">Pantauan</span>
+        <span className={`mono-num text-[10px] ${watchOnly ? "text-canvas/75" : "text-ash"}`}>{watchCount}</span>
+      </button>
+    </div>
+  );
+}
+
+const RADIUS_OPTIONS = [
+  { value: null, label: "Semua" },
+  { value: 25, label: "≤25 km" },
+  { value: 50, label: "≤50 km" },
+  { value: 100, label: "≤100 km" },
+] as const;
+
+function RadiusFilter({ value, onChange }: { value: number | null; onChange: (km: number | null) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter radius dari lokasi rumah">
+      <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ash">Radius rumah</span>
+      {RADIUS_OPTIONS.map((option) => (
+        <button
+          key={option.label}
+          type="button"
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={`min-h-11 border px-2 font-mono text-[10px] font-semibold lg:min-h-8 ${
+            value === option.value
+              ? "border-ink bg-ink text-canvas"
+              : "border-line bg-surface text-ash hover:text-ink"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -87,31 +145,39 @@ function EventList({
   onSelect,
   idPrefix,
   home = null,
+  watched,
+  onWatch,
 }: {
   items: HazardItem[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   idPrefix: string;
   home?: LatLng | null;
+  watched: Set<string>;
+  onWatch: (id: string) => void;
 }) {
   if (items.length === 0) {
-    return <EmptyState title="Tidak ada kejadian pada layer aktif">Aktifkan layer lain pada bilah filter.</EmptyState>;
+    return <EmptyState title="Tidak ada kejadian pada filter aktif">Aktifkan layer lain, atur radius, atau tambah pantauan.</EmptyState>;
   }
   return (
     <ul className="space-y-1.5" aria-label="Daftar kejadian">
       {items.map((item) => {
         const active = item.id === selectedId;
+        const isWatched = watched.has(item.id);
         const km = home ? haversineKm(home, { lat: item.lat, lng: item.lng }) : null;
         return (
-          <li key={item.id}>
+          <li
+            key={item.id}
+            className={`flex items-stretch border bg-surface transition-colors ${
+              active ? "border-ink" : "border-line hover:border-ash"
+            }`}
+          >
             <button
               type="button"
               onClick={() => onSelect(item.id)}
               aria-pressed={active}
               aria-controls={`${idPrefix}-detail`}
-              className={`flex w-full items-stretch gap-2 border bg-surface text-left transition-colors ${
-                active ? "border-ink" : "border-line hover:border-ash"
-              }`}
+              className="flex min-w-0 flex-1 items-stretch gap-2 text-left"
             >
               <span
                 aria-hidden
@@ -131,6 +197,18 @@ function EventList({
                 <HazardStatusBadge level={item.level} label={item.status_label} size="sm" />
               </span>
             </button>
+            <button
+              type="button"
+              onClick={() => onWatch(item.id)}
+              aria-pressed={isWatched}
+              aria-label={isWatched ? `Hapus ${item.name} dari pantauan` : `Pantau ${item.name}`}
+              title={isWatched ? "Hapus dari pantauan" : "Tambah ke pantauan"}
+              className={`grid w-11 shrink-0 place-items-center border-l ${
+                isWatched ? "text-ink" : "text-ash hover:text-ink"
+              }`}
+            >
+              <Star size={14} fill={isWatched ? "currentColor" : "none"} aria-hidden />
+            </button>
           </li>
         );
       })}
@@ -141,18 +219,38 @@ function EventList({
 export default function HomePage() {
   const { data, meta, loading, error, reload } = useHazards();
   const { home } = useHomeLocation();
+  const { ids: watchIds, watched, toggle: toggleWatch } = useWatchlist();
   const [activeKinds, setActiveKinds] = useState<HazardKind[]>([...HAZARD_KINDS]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [watchOnly, setWatchOnly] = useState(false);
+  const [radiusKm, setRadiusKm] = useState<number | null>(null);
 
   const items = useMemo(() => (data ? flatten(data) : []), [data]);
   const sorted = useMemo(() => sortItems(items), [items]);
-  const visible = useMemo(() => sorted.filter((item) => activeKinds.includes(item.kind)), [sorted, activeKinds]);
+  const visible = useMemo(
+    () =>
+      sorted.filter((item) => {
+        if (!activeKinds.includes(item.kind)) return false;
+        if (watchOnly && !watched.has(item.id)) return false;
+        if (radiusKm !== null && home) {
+          return haversineKm(home, { lat: item.lat, lng: item.lng }) <= radiusKm;
+        }
+        return true;
+      }),
+    [sorted, activeKinds, watchOnly, watched, radiusKm, home],
+  );
   const selected = useMemo(() => items.find((item) => item.id === selectedId) ?? null, [items, selectedId]);
 
   useEffect(() => {
-    if (!selectedId && sorted.length > 0) setSelectedId(sorted[0]!.id);
-  }, [selectedId, sorted]);
+    if (visible.length === 0) {
+      if (selectedId !== null) setSelectedId(null);
+      return;
+    }
+    if (!selectedId || !visible.some((item) => item.id === selectedId)) {
+      setSelectedId(visible[0]!.id);
+    }
+  }, [visible, selectedId]);
 
   const toggleKind = useCallback((kind: HazardKind) => {
     setActiveKinds((prev) => {
@@ -179,7 +277,7 @@ export default function HomePage() {
         <div className="relative">
           <div className="relative h-[calc(100dvh_-_112px_-_env(safe-area-inset-bottom))] min-h-[420px] lg:h-[calc(100dvh_-_101px)] lg:min-h-[520px]">
             <HazardMap
-              items={items}
+              items={visible}
               activeKinds={activeKinds}
               selectedId={selectedId}
               onSelect={(item) => {
@@ -195,6 +293,9 @@ export default function HomePage() {
                 counts={counts}
                 activeKinds={activeKinds}
                 onToggle={toggleKind}
+                watchCount={watchIds.length}
+                watchOnly={watchOnly}
+                onToggleWatch={() => setWatchOnly((value) => !value)}
                 className="pointer-events-auto mx-auto max-w-full"
               />
             </div>
@@ -259,10 +360,19 @@ export default function HomePage() {
                   </div>
                 )}
                 <div className="mt-3">
-                  <p className="mb-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ash">
+                  {home ? <RadiusFilter value={radiusKm} onChange={setRadiusKm} /> : null}
+                  <p className="mb-1.5 mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-ash">
                     Daftar kejadian · urut level lalu waktu
                   </p>
-                  <EventList items={visible} selectedId={selectedId} onSelect={selectFromSheet} idPrefix="sheet" home={home} />
+                  <EventList
+                    items={visible}
+                    selectedId={selectedId}
+                    onSelect={selectFromSheet}
+                    idPrefix="sheet"
+                    home={home}
+                    watched={watched}
+                    onWatch={toggleWatch}
+                  />
                 </div>
                 <p className="mt-2 text-[10px] leading-snug text-ash">
                   Peta dasar: © OpenStreetMap contributors · © OpenTopoMap (CC-BY-SA). Peta bukan zona resmi PVMBG.
@@ -303,7 +413,16 @@ export default function HomePage() {
                 </h2>
                 <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ash">Level · waktu</span>
               </div>
-              <EventList items={visible} selectedId={selectedId} onSelect={setSelectedId} idPrefix="desktop" home={home} />
+              {home ? <div className="mb-1.5"><RadiusFilter value={radiusKm} onChange={setRadiusKm} /></div> : null}
+              <EventList
+                items={visible}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                idPrefix="desktop"
+                home={home}
+                watched={watched}
+                onWatch={toggleWatch}
+              />
             </section>
 
             <p className="text-[10px] leading-snug text-ash">

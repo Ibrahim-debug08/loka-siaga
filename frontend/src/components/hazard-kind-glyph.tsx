@@ -23,6 +23,14 @@ const GLYPHS: Record<HazardKind, string> = {
     <path d="M15 19c.8-1.4 2.4-2 3.8-1.6"/>
     <path d="M4.5 9.5c1.6.3 2.4 1.6 2.6 3"/>
     <path d="m16.8 6.2 1.2-.2.2-1.2"/>`,
+  tornado: `
+    <path d="M3 4h18"/>
+    <path d="M5.5 8h13"/>
+    <path d="M8.5 12h7"/>
+    <path d="M10.5 16h3"/>
+    <path d="M11.8 20h.4"/>
+    <path d="M7 4c1.8 4 3 7.5 4 12"/>
+    <path d="M17 4c-1.5 4-2.8 7.5-4 12"/>`,
 };
 
 /** Markup SVG untuk elemen penanda DOM MapLibre. */

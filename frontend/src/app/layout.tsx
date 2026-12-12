@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s — LOKA-SIAGA",
   },
   description:
-    "Platform aksi dan ketangguhan komunitas multi-bahaya geologi: gunungapi, gempabumi, tsunami, dan gerakan tanah. Data demonstrasi berbasis MAGMA Indonesia, PVMBG.",
+    "Platform aksi dan ketangguhan komunitas multi-bahaya: gunungapi, gempabumi, tsunami, gerakan tanah, dan angin puting beliung. Data demonstrasi berbasis MAGMA Indonesia, PVMBG.",
   applicationName: "LOKA-SIAGA",
   manifest: "/manifest.webmanifest",
   icons: {

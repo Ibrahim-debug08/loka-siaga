@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const HAZARD_KINDS = ["volcano", "earthquake", "tsunami", "ground_movement"] as const;
+export const HAZARD_KINDS = ["volcano", "earthquake", "tsunami", "ground_movement", "tornado"] as const;
 export const HazardKindSchema = z.enum(HAZARD_KINDS);
 export type HazardKind = z.infer<typeof HazardKindSchema>;
 
@@ -9,6 +9,7 @@ export const HAZARD_KIND_LABEL: Record<HazardKind, string> = {
   earthquake: "Gempabumi",
   tsunami: "Tsunami",
   ground_movement: "Gerakan Tanah",
+  tornado: "Angin Puting Beliung",
 };
 
 /** Level hanya dipakai bila sumber memang menerbitkan level. Tidak diturunkan sendiri. */
@@ -71,11 +72,25 @@ export const GroundMovementSchema = z.object({
 });
 export type GroundMovement = z.infer<typeof GroundMovementSchema>;
 
+export const TornadoSchema = z.object({
+  ...Base,
+  kind: z.literal("tornado"),
+  location: z.string().min(1),
+  /** Kecepatan angin puncak perkiraan sumber (km/jam). */
+  max_wind_kmh: z.number().min(0),
+  /** Radius dampak/kerusakan yang dicantumkan sumber (km), bila ada. */
+  damage_radius_km: z.number().min(0).nullable(),
+  /** Arah dan kecepatan gerak pusaran dari sumber. */
+  movement: z.string().min(1),
+});
+export type Tornado = z.infer<typeof TornadoSchema>;
+
 export const HazardItemSchema = z.discriminatedUnion("kind", [
   VolcanoSchema,
   EarthquakeSchema,
   TsunamiSchema,
   GroundMovementSchema,
+  TornadoSchema,
 ]);
 export type HazardItem = z.infer<typeof HazardItemSchema>;
 
@@ -84,6 +99,7 @@ export const HazardDataSchema = z.object({
   earthquakes: z.array(EarthquakeSchema),
   tsunamis: z.array(TsunamiSchema),
   ground_movements: z.array(GroundMovementSchema),
+  tornadoes: z.array(TornadoSchema),
 });
 export type HazardData = z.infer<typeof HazardDataSchema>;
 
@@ -107,6 +123,7 @@ export const EMPTY_HAZARD_DATA: HazardData = {
   earthquakes: [],
   tsunamis: [],
   ground_movements: [],
+  tornadoes: [],
 };
 
 export function hazardKindOf(item: HazardItem): HazardKind {

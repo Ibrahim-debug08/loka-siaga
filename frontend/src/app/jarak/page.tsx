@@ -24,7 +24,9 @@ function itemsFor(data: HazardData, kind: HazardKind): HazardItem[] {
   if (kind === "volcano") return data.volcanoes;
   if (kind === "earthquake") return data.earthquakes;
   if (kind === "tsunami") return data.tsunamis;
-  return data.ground_movements;
+  if (kind === "ground_movement") return data.ground_movements;
+  if (kind === "tornado") return data.tornadoes;
+  return [];
 }
 
 interface Nearest {
@@ -217,6 +219,11 @@ export default function RadarPage() {
                   {kind === "tsunami" ? (
                     <p className="mt-1 text-[11px] text-ash">
                       Titik acuan adalah pusat wilayah pemantauan, bukan garis pantai terdekat.
+                    </p>
+                  ) : null}
+                  {kind === "tornado" ? (
+                    <p className="mt-1 text-[11px] text-ash">
+                      Titik acuan adalah pusat jalur dampak, bukan batas zona aman. Pantau BMKG untuk peringatan cuaca resmi.
                     </p>
                   ) : null}
                   {meta ? <div className="mt-1 border-t border-line/70 pt-1"><HazardSourceLine meta={meta} /></div> : null}

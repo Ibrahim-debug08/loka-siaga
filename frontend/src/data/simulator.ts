@@ -400,7 +400,100 @@ export const SIMULATOR_SCENARIOS: SimulatorScenario[] = [
       },
     ],
   },
+  {
+    id: "tornado",
+    kind: "tornado",
+    title: "Puting beliung saat hujan sore",
+    intro:
+      "Langit menghitam, angin berputar, dan awan menjulang di atas permukiman. Warga mulai berlarian ke jalan.",
+    steps: [
+      {
+        id: "p1",
+        context: "Awan gelap berputar terlihat mendekat dari arah sawah.",
+        prompt: "Apa langkah pertama Anda?",
+        options: [
+          {
+            id: "a",
+            text: "Merekam video dari atap rumah agar terlihat jelas.",
+            score: 0,
+            correct: false,
+            feedback: "Atap adalah tempat paling berisiko. Cari perlindungan di bangunan permanen.",
+          },
+          {
+            id: "b",
+            text: "Masuk ke ruang tengah lantai dasar bangunan permanen, jauh dari jendela.",
+            score: 3,
+            correct: true,
+            feedback: "Tepat. Ruang dalam tanpa jendela melindungi dari kaca dan puing yang beterbangan.",
+          },
+          {
+            id: "c",
+            text: "Bersepeda ke ujung desa untuk melihat arah angin.",
+            score: 0,
+            correct: false,
+            feedback: "Berada di luar saat puting beliung mendekat sangat berbahaya.",
+          },
+        ],
+      },
+      {
+        id: "p2",
+        context: "Angin makin kencang dan atap seng beterbangan. Anda masih di luar rumah.",
+        prompt: "Apa yang Anda lakukan?",
+        options: [
+          {
+            id: "a",
+            text: "Berlindung di bawah pohon besar.",
+            score: 0,
+            correct: false,
+            feedback: "Pohon dapat tumbang atau kehilangan dahan. Jangan berlindung di bawahnya.",
+          },
+          {
+            id: "b",
+            text: "Berbaring di parit atau tanah rendah, melindungi kepala, jauh dari pohon dan tiang.",
+            score: 3,
+            correct: true,
+            feedback: "Benar. Tempat rendah mengurangi paparan angin dan puing.",
+          },
+          {
+            id: "c",
+            text: "Berlari menyusuri jalan terbuka sambil membawa payung.",
+            score: 0,
+            correct: false,
+            feedback: "Jalan terbuka dan payung justru menambah risiko terkena puing.",
+          },
+        ],
+      },
+      {
+        id: "p3",
+        context: "Pusaran lewat. Kabel listrik putus di jalan dan atap tetangga runtuh.",
+        prompt: "Apa prioritas Anda?",
+        options: [
+          {
+            id: "a",
+            text: "Menyentuh kabel untuk memindahkannya dari jalan.",
+            score: 0,
+            correct: false,
+            feedback: "Kabel putus dapat masih bertegangan. Jangan menyentuhnya.",
+          },
+          {
+            id: "b",
+            text: "Jauhi kabel, laporkan ke petugas, dan bantu warga dari area yang aman.",
+            score: 3,
+            correct: true,
+            feedback: "Tepat. Keselamatan diri dan pelaporan cepat mencegah korban tambahan.",
+          },
+          {
+            id: "c",
+            text: "Menaiki atap rumah sendiri untuk memeriksa kerusakan.",
+            score: 0,
+            correct: false,
+            feedback: "Struktur yang rusak belum tentu stabil. Tunggu petugas.",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const SIMULATOR_DISCLAIMER =
-  "Materi edukasi umum, bukan prosedur resmi dan bukan sertifikasi. Ikuti arahan pemerintah, BPBD, dan PVMBG dalam situasi nyata.";
+  "Materi edukasi umum, bukan prosedur resmi dan bukan sertifikasi. Ikuti arahan pemerintah, BPBD, BMKG, dan PVMBG dalam situasi nyata.";

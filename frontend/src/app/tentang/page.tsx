@@ -34,7 +34,8 @@ export default function TentangPage() {
         </p>
         <p className="mt-2 text-[12px] text-ash">
           Aplikasi tidak menggunakan logo PVMBG, Badan Geologi, atau Kementerian ESDM. Status gunungapi ditampilkan apa
-          adanya tanpa perubahan atau prakiraan.
+          adanya tanpa perubahan atau prakiraan. Lapisan angin puting beliung bersifat hidrometeorologis; rujukan resmi
+          peringatan cuaca adalah BMKG dan data pada demo ini juga merupakan data demonstrasi.
         </p>
       </section>
 
@@ -51,7 +52,7 @@ export default function TentangPage() {
       <section className="panel p-4">
         <h2 className="font-heading text-base font-bold">Privasi</h2>
         <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-ash">
-          <li>Lokasi rumah dan ceklis disimpan di localStorage perangkat, tidak dikirim ke server.</li>
+          <li>Lokasi rumah, ceklis, dan daftar pantauan disimpan di localStorage perangkat, tidak dikirim ke server.</li>
           <li>Geolokasi hanya diminta saat Anda menekan tombol; izin dapat ditolak.</li>
           <li>Tidak ada analytics, iklan, atau layanan pelacak pihak ketiga.</li>
           <li>Foto posko yang diunggah relawan dapat dilihat publik. Jangan unggah data pribadi sensitif.</li>
