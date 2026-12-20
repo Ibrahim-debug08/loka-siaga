@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, Marker as MapLibreMarker } from "maplibre-gl";
-import type { HazardItem, HazardKind } from "@loka/shared";
+import type { HazardItem, HazardKind, Posko } from "@loka/shared";
+import { Compass, Home } from "lucide-react";
 import type { LatLng } from "@/lib/geo";
 import { circleFeature } from "@/lib/geo";
 import { hazardGlyphMarkup } from "./hazard-kind-glyph";
@@ -10,45 +11,63 @@ import { hazardGlyphMarkup } from "./hazard-kind-glyph";
 const TILE_ATTRIB =
   '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)';
 
+const INDONESIA_CENTER: [number, number] = [113.5, -2.2];
+const INDONESIA_ZOOM = 4.2;
+
 function colorFor(level: number | null): string {
-  if (level === 4) return "#B91C1C";
-  if (level === 3) return "#C2410C";
-  if (level === 2) return "#B45309";
-  if (level === 1) return "#166534";
-  return "#57534E";
+  if (level === 4) return "var(--loka-hazard-4)";
+  if (level === 3) return "var(--loka-hazard-3)";
+  if (level === 2) return "var(--loka-hazard-2)";
+  if (level === 1) return "var(--loka-hazard-1)";
+  return "var(--loka-ash)";
 }
+
+const POSKO_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 21 14 3"/><path d="M20.5 21 10 3"/><path d="M15.5 21 12 15l-3.5 6"/><path d="M2 21h20"/></svg>';
 
 export function HazardMap({
   items,
   activeKinds,
   selectedId,
   onSelect,
+  poskos = [],
+  showPoskos = false,
+  selectedPoskoId = null,
+  onSelectPosko,
   home = null,
   pickMode = false,
   onPick,
   showRings = false,
   showLegend = true,
   filterInset = false,
-  className = "h-[420px] lg:h-[620px]",
+  focusTrigger = 0,
+  className = "h-[440px] lg:h-[620px]",
 }: {
   items: HazardItem[];
   activeKinds: HazardKind[];
   selectedId: string | null;
   onSelect: (item: HazardItem) => void;
+  poskos?: Posko[];
+  showPoskos?: boolean;
+  selectedPoskoId?: string | null;
+  onSelectPosko?: (posko: Posko) => void;
   home?: LatLng | null;
   pickMode?: boolean;
   onPick?: (loc: LatLng) => void;
   showRings?: boolean;
   showLegend?: boolean;
   filterInset?: boolean;
+  focusTrigger?: number;
   className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const maplibreRef = useRef<typeof import("maplibre-gl") | null>(null);
   const markersRef = useRef<MapLibreMarker[]>([]);
+  const poskoMarkersRef = useRef<MapLibreMarker[]>([]);
   const homeMarkerRef = useRef<MapLibreMarker | null>(null);
   const onSelectRef = useRef(onSelect);
+  const onSelectPoskoRef = useRef(onSelectPosko);
   const onPickRef = useRef(onPick);
   const pickModeRef = useRef(pickMode);
   const [ready, setReady] = useState(false);
@@ -56,6 +75,7 @@ export function HazardMap({
   const [basemap, setBasemap] = useState<"topo" | "osm">("topo");
 
   onSelectRef.current = onSelect;
+  onSelectPoskoRef.current = onSelectPosko;
   onPickRef.current = onPick;
   pickModeRef.current = pickMode;
 
@@ -66,88 +86,94 @@ export function HazardMap({
     void (async () => {
       const maplibregl = await import("maplibre-gl");
       if (cancelled || !containerRef.current) return;
-      // Worker dibundel turbopack memakai URL yang salah; pakai salinan statis dari public/.
       maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
       maplibreRef.current = maplibregl;
 
       try {
         map = new maplibregl.Map({
-        container: containerRef.current,
-        center: [113.5, -2.2],
-        zoom: 4.1,
-        minZoom: 3,
-        maxZoom: 17,
-        attributionControl: { compact: true },
-        style: {
-          version: 8,
-          sources: {
-            topo: {
-              type: "raster",
-              tiles: ["https://a.tile.opentopomap.org/{z}/{x}/{y}.png"],
-              tileSize: 256,
-              maxzoom: 17,
-              attribution: TILE_ATTRIB,
+          container: containerRef.current,
+          center: INDONESIA_CENTER,
+          zoom: INDONESIA_ZOOM,
+          minZoom: 3,
+          maxZoom: 17,
+          attributionControl: { compact: true },
+          style: {
+            version: 8,
+            sources: {
+              osm: {
+                type: "raster",
+                tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+                tileSize: 256,
+                maxzoom: 19,
+                attribution:
+                  '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+              },
+              topo: {
+                type: "raster",
+                tiles: ["https://a.tile.opentopomap.org/{z}/{x}/{y}.png"],
+                tileSize: 256,
+                maxzoom: 17,
+                attribution: TILE_ATTRIB,
+              },
             },
-            osm: {
-              type: "raster",
-              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-              tileSize: 256,
-              maxzoom: 19,
-              attribution:
-                '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            },
+            layers: [
+              { id: "basemap-topo", type: "raster", source: "topo" },
+              { id: "basemap-osm", type: "raster", source: "osm", layout: { visibility: "none" } },
+            ],
           },
-          layers: [
-            { id: "basemap-topo", type: "raster", source: "topo" },
-            { id: "basemap-osm", type: "raster", source: "osm", layout: { visibility: "none" } },
-          ],
-        },
-      });
+        });
 
-      map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "bottom-right");
-      map.addControl(
-        new maplibregl.GeolocateControl({
-          positionOptions: { enableHighAccuracy: true },
-          trackUserLocation: false,
-          showAccuracyCircle: true,
-        }),
-        "bottom-right",
-      );
-      map.on("load", () => {
-        if (!map || cancelled) return;
-        map.addSource("rings", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({
-          id: "rings-fill",
-          type: "fill",
-          source: "rings",
-          paint: { "fill-color": "#171715", "fill-opacity": 0.025 },
+        map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "bottom-right");
+        map.addControl(
+          new maplibregl.GeolocateControl({
+            positionOptions: { enableHighAccuracy: true },
+            trackUserLocation: false,
+            showAccuracyCircle: true,
+          }),
+          "bottom-right",
+        );
+        map.on("load", () => {
+          if (!map || cancelled) return;
+          map.addSource("rings", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+          map.addLayer({
+            id: "rings-fill",
+            type: "fill",
+            source: "rings",
+            paint: { "fill-color": "#0F4C5C", "fill-opacity": 0.04 },
+          });
+          map.addLayer({
+            id: "rings-line",
+            type: "line",
+            source: "rings",
+            paint: { "line-color": "#0F4C5C", "line-width": 1.3, "line-dasharray": [3, 2] },
+          });
+          map.addSource("source-radius", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+          map.addLayer({
+            id: "source-radius-fill",
+            type: "fill",
+            source: "source-radius",
+            paint: { "fill-color": "#B91C1C", "fill-opacity": 0.08 },
+          });
+          map.addLayer({
+            id: "source-radius-line",
+            type: "line",
+            source: "source-radius",
+            paint: { "line-color": "#B91C1C", "line-width": 1.6, "line-dasharray": [4, 2] },
+          });
+          map.addSource("bearing-line", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+          map.addLayer({
+            id: "bearing-line-stroke",
+            type: "line",
+            source: "bearing-line",
+            paint: { "line-color": "#0F4C5C", "line-width": 2, "line-dasharray": [5, 3], "line-opacity": 0.85 },
+          });
+          setReady(true);
         });
-        map.addLayer({
-          id: "rings-line",
-          type: "line",
-          source: "rings",
-          paint: { "line-color": "#171715", "line-width": 1, "line-dasharray": [2, 2] },
+        map.on("click", (event) => {
+          if (!pickModeRef.current) return;
+          onPickRef.current?.({ lat: event.lngLat.lat, lng: event.lngLat.lng });
         });
-        map.addSource("source-radius", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({
-          id: "source-radius-fill",
-          type: "fill",
-          source: "source-radius",
-          paint: { "fill-color": "#171715", "fill-opacity": 0.05 },
-        });
-        map.addLayer({
-          id: "source-radius-line",
-          type: "line",
-          source: "source-radius",
-          paint: { "line-color": "#171715", "line-width": 1.2, "line-dasharray": [3, 2] },
-        });
-        setReady(true);
-      });
-      map.on("click", (event) => {
-        if (!pickModeRef.current) return;
-        onPickRef.current?.({ lat: event.lngLat.lat, lng: event.lngLat.lng });
-      });
-      mapRef.current = map;
+        mapRef.current = map;
       } catch {
         if (!cancelled) setError(true);
       }
@@ -157,6 +183,8 @@ export function HazardMap({
       cancelled = true;
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
+      poskoMarkersRef.current.forEach((marker) => marker.remove());
+      poskoMarkersRef.current = [];
       homeMarkerRef.current?.remove();
       homeMarkerRef.current = null;
       map?.remove();
@@ -165,7 +193,6 @@ export function HazardMap({
     };
   }, []);
 
-  // Penanda bahaya, difilter sesuai layer aktif.
   useEffect(() => {
     if (!ready || !mapRef.current || !maplibreRef.current) return;
     const map = mapRef.current;
@@ -175,19 +202,34 @@ export function HazardMap({
 
     const visible = items.filter((item) => activeKinds.includes(item.kind));
     for (const item of visible) {
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = "loka-marker";
-      el.innerHTML = hazardGlyphMarkup(item.kind);
-      el.title = `${item.name} — ${item.status_label}`;
-      el.setAttribute("aria-label", `${item.name}, ${item.status_label}. Pilih untuk detail.`);
-      el.dataset.selected = String(selectedId === item.id);
-      el.dataset.kind = item.kind;
-      el.style.setProperty("--marker-ring", colorFor(item.level));
-      const marker = new maplibregl.Marker({ element: el, anchor: "center" })
+      const isSelected = selectedId === item.id;
+      const anchor = document.createElement("div");
+      anchor.className = "loka-marker-anchor";
+      anchor.dataset.selected = String(isSelected);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "loka-marker";
+      btn.innerHTML = hazardGlyphMarkup(item.kind);
+      btn.title = `${item.name} (${item.status_label})`;
+      btn.setAttribute("aria-label", `${item.name}, ${item.status_label}. Pilih untuk detail.`);
+      btn.dataset.selected = String(isSelected);
+      btn.dataset.kind = item.kind;
+      btn.style.setProperty("--marker-ring", colorFor(item.level));
+
+      if (isSelected) {
+        const label = document.createElement("span");
+        label.className = "loka-marker-label";
+        label.textContent = item.name;
+        btn.appendChild(label);
+      }
+
+      anchor.appendChild(btn);
+
+      const marker = new maplibregl.Marker({ element: anchor, anchor: "center" })
         .setLngLat([item.lng, item.lat])
         .addTo(map);
-      el.addEventListener("click", (event) => {
+      btn.addEventListener("click", (event) => {
         event.stopPropagation();
         onSelectRef.current(item);
       });
@@ -195,7 +237,49 @@ export function HazardMap({
     }
   }, [ready, items, activeKinds, selectedId]);
 
-  // Radius rekomendasi sumber untuk gunungapi / radius dampak puting beliung terpilih.
+  useEffect(() => {
+    if (!ready || !mapRef.current || !maplibreRef.current) return;
+    const map = mapRef.current;
+    const maplibregl = maplibreRef.current;
+    poskoMarkersRef.current.forEach((marker) => marker.remove());
+    poskoMarkersRef.current = [];
+
+    if (!showPoskos || poskos.length === 0) return;
+
+    for (const posko of poskos) {
+      const isSelected = selectedPoskoId === posko.id;
+      const anchor = document.createElement("div");
+      anchor.className = "loka-marker-anchor";
+      anchor.dataset.selected = String(isSelected);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "loka-posko-marker";
+      btn.innerHTML = POSKO_SVG;
+      btn.title = `Posko: ${posko.name}`;
+      btn.setAttribute("aria-label", `Posko ${posko.name}, jalur ${posko.route_status}. Pilih untuk detail.`);
+      btn.dataset.selected = String(isSelected);
+
+      if (isSelected) {
+        const label = document.createElement("span");
+        label.className = "loka-marker-label";
+        label.textContent = posko.name;
+        btn.appendChild(label);
+      }
+
+      anchor.appendChild(btn);
+
+      const marker = new maplibregl.Marker({ element: anchor, anchor: "center" })
+        .setLngLat([posko.lng, posko.lat])
+        .addTo(map);
+      btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        onSelectPoskoRef.current?.(posko);
+      });
+      poskoMarkersRef.current.push(marker);
+    }
+  }, [ready, poskos, showPoskos, selectedPoskoId]);
+
   const selectedRadius = useMemo(() => {
     const item = items.find((h) => h.id === selectedId);
     if (!item) return null;
@@ -223,19 +307,57 @@ export function HazardMap({
     });
   }, [ready, selectedRadius]);
 
-  // Zoom lembut ke item terpilih hanya bila peta belum menampilkan seluruh Indonesia.
   useEffect(() => {
-    if (!ready || !selectedId || !mapRef.current) return;
-    const item = items.find((h) => h.id === selectedId);
-    if (!item) return;
-    const map = mapRef.current;
-    if (map.getZoom() < 4.5) return;
-    if (Math.abs(map.getCenter().lng - item.lng) > 0.01 || Math.abs(map.getCenter().lat - item.lat) > 0.01) {
-      map.easeTo({ center: [item.lng, item.lat], zoom: Math.max(map.getZoom(), 5.4), duration: 700 });
+    if (!ready || !mapRef.current) return;
+    const source = mapRef.current.getSource("bearing-line") as GeoJSONSource | undefined;
+    if (!source) return;
+    if (!home) {
+      source.setData({ type: "FeatureCollection", features: [] });
+      return;
     }
-  }, [ready, selectedId, items]);
+    const targetPosko = selectedPoskoId && showPoskos ? poskos.find((p) => p.id === selectedPoskoId) : null;
+    const targetHazard = !targetPosko && selectedId ? items.find((h) => h.id === selectedId) : null;
+    const target = targetPosko ?? targetHazard;
+    if (!target) {
+      source.setData({ type: "FeatureCollection", features: [] });
+      return;
+    }
+    source.setData({
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: {},
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [home.lng, home.lat],
+              [target.lng, target.lat],
+            ],
+          },
+        },
+      ],
+    });
+  }, [ready, home, selectedId, selectedPoskoId, showPoskos, items, poskos]);
 
-  // Titik rumah + cincin jarak 5/10/25 km.
+  useEffect(() => {
+    if (!ready || !mapRef.current || focusTrigger === 0) return;
+    const map = mapRef.current;
+    if (selectedPoskoId && showPoskos) {
+      const posko = poskos.find((p) => p.id === selectedPoskoId);
+      if (posko) {
+        map.easeTo({ center: [posko.lng, posko.lat], zoom: Math.max(map.getZoom(), 8.5), duration: 650 });
+        return;
+      }
+    }
+    if (selectedId) {
+      const item = items.find((h) => h.id === selectedId);
+      if (item) {
+        map.easeTo({ center: [item.lng, item.lat], zoom: Math.max(map.getZoom(), 6.8), duration: 650 });
+      }
+    }
+  }, [ready, focusTrigger, selectedId, selectedPoskoId, showPoskos, items, poskos]);
+
   useEffect(() => {
     if (!ready || !mapRef.current || !maplibreRef.current) return;
     const map = mapRef.current;
@@ -247,90 +369,155 @@ export function HazardMap({
     const ringsSource = map.getSource("rings");
     const features = home && showRings ? [5, 10, 25].map((r) => circleFeature(home, r)) : [];
     if (ringsSource && "setData" in ringsSource) {
-      (ringsSource as import("maplibre-gl").GeoJSONSource).setData({ type: "FeatureCollection", features });
+      (ringsSource as GeoJSONSource).setData({ type: "FeatureCollection", features });
     }
 
     if (home) {
-      const el = document.createElement("div");
-      el.className = "loka-home";
-      el.title = "Lokasi rumah Anda";
-      homeMarkerRef.current = new maplibregl.Marker({ element: el }).setLngLat([home.lng, home.lat]).addTo(map);
-      map.easeTo({ center: [home.lng, home.lat], zoom: Math.max(map.getZoom(), 7), duration: 700 });
+      const anchor = document.createElement("div");
+      anchor.className = "loka-marker-anchor";
+      const dot = document.createElement("div");
+      dot.className = "loka-home";
+      dot.title = "Lokasi rumah Anda";
+      anchor.appendChild(dot);
+      homeMarkerRef.current = new maplibregl.Marker({ element: anchor, anchor: "center" })
+        .setLngLat([home.lng, home.lat])
+        .addTo(map);
+      if (showRings) {
+        map.easeTo({ center: [home.lng, home.lat], zoom: Math.max(map.getZoom(), 7.8), duration: 650 });
+      }
     }
   }, [ready, home, showRings]);
 
-  // Mode pilih lokasi.
   useEffect(() => {
     if (!mapRef.current) return;
     mapRef.current.getCanvas().style.cursor = pickMode ? "crosshair" : "";
   }, [pickMode]);
 
-  // Ganti basemap.
   useEffect(() => {
     if (!ready || !mapRef.current) return;
-    mapRef.current.setLayoutProperty("basemap-topo", "visibility", basemap === "topo" ? "visible" : "none");
     mapRef.current.setLayoutProperty("basemap-osm", "visibility", basemap === "osm" ? "visible" : "none");
+    mapRef.current.setLayoutProperty("basemap-topo", "visibility", basemap === "topo" ? "visible" : "none");
   }, [ready, basemap]);
+
+  const resetIndonesia = () => {
+    mapRef.current?.easeTo({ center: INDONESIA_CENTER, zoom: INDONESIA_ZOOM, duration: 600 });
+  };
+
+  const flyHome = () => {
+    if (!home) return;
+    mapRef.current?.easeTo({ center: [home.lng, home.lat], zoom: 9, duration: 650 });
+  };
 
   const legend = useMemo(
     () => [
-      { color: "#166534", label: "Level I", short: "I" },
-      { color: "#B45309", label: "Level II", short: "II" },
-      { color: "#C2410C", label: "Level III", short: "III" },
-      { color: "#B91C1C", label: "Level IV", short: "IV" },
-      { color: "#57534E", label: "Tanpa level", short: "—" },
+      { color: "var(--loka-hazard-1)", label: "Normal" },
+      { color: "var(--loka-hazard-2)", label: "Waspada" },
+      { color: "var(--loka-hazard-3)", label: "Siaga" },
+      { color: "var(--loka-hazard-4)", label: "Awas" },
     ],
     [],
   );
 
   return (
-    <div className={`relative min-w-0 overflow-hidden border border-line bg-[#e6e2d8] ${className}`} aria-label="Peta bahaya geologi interaktif">
+    <div
+      className={`relative min-w-0 overflow-hidden rounded-[14px] border border-line bg-map-bg ${className}`}
+      aria-label="Peta bahaya geologi interaktif"
+    >
       <div ref={containerRef} className="h-full w-full" />
+
       {error ? (
-        <div className="absolute inset-0 z-10 grid place-items-center bg-[#e6e2d8] p-6">
-          <p className="max-w-xs border border-line bg-surface px-4 py-3 text-center font-mono text-xs leading-relaxed text-ash">
-            Peta interaktif memerlukan WebGL2. Buka dengan browser modern; daftar kejadian tetap tersedia di panel.
+        <div className="absolute inset-0 z-10 grid place-items-center bg-map-bg p-6">
+          <p className="max-w-xs rounded-[12px] border border-line bg-surface px-4 py-3 text-center text-[13px] leading-relaxed text-ash">
+            Peta interaktif memerlukan WebGL2. Daftar kejadian tetap dapat dibaca di panel samping.
           </p>
         </div>
       ) : null}
-      <div className={`absolute left-2 z-10 flex border border-line bg-surface p-0.5 ${error ? "hidden" : ""} ${filterInset ? "top-[68px]" : "top-2"}`}>
+
+      {/* Kontrol peta ramah awam: Peta Jalan / Topografi + Indonesia + Rumah */}
+      <div
+        className={`absolute left-2.5 z-10 flex flex-wrap items-center gap-1.5 ${error ? "hidden" : ""} ${
+          filterInset ? "top-[66px]" : "top-2.5"
+        }`}
+      >
+        <div
+          className="flex rounded-[10px] border border-line bg-surface p-0.5 shadow-sm"
+          role="group"
+          aria-label="Pilih tampilan peta"
+        >
+          <button
+            type="button"
+            onClick={() => setBasemap("topo")}
+            aria-pressed={basemap === "topo"}
+            className={`min-h-10 rounded-[8px] px-3 text-[12px] font-semibold transition-colors lg:min-h-8 ${
+              basemap === "topo" ? "bg-brand text-brand-fg" : "text-ash hover:text-ink"
+            }`}
+          >
+            Kontur
+          </button>
+          <button
+            type="button"
+            onClick={() => setBasemap("osm")}
+            aria-pressed={basemap === "osm"}
+            className={`min-h-10 rounded-[8px] px-3 text-[12px] font-semibold transition-colors lg:min-h-8 ${
+              basemap === "osm" ? "bg-brand text-brand-fg" : "text-ash hover:text-ink"
+            }`}
+          >
+            Jalan
+          </button>
+        </div>
+
         <button
           type="button"
-          onClick={() => setBasemap("topo")}
-          aria-pressed={basemap === "topo"}
-          className={`min-h-11 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide lg:min-h-9 ${basemap === "topo" ? "bg-ink text-canvas" : "text-ash hover:text-ink"}`}
+          onClick={resetIndonesia}
+          title="Tampilkan seluruh Indonesia"
+          aria-label="Atur ulang tampilan peta ke seluruh Indonesia"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 text-[12px] font-semibold text-ink shadow-sm transition-colors hover:border-brand/50 hover:text-brand lg:min-h-9"
         >
-          Topo
+          <Compass size={14} aria-hidden />
+          <span className="hidden sm:inline">Indonesia</span>
         </button>
-        <button
-          type="button"
-          onClick={() => setBasemap("osm")}
-          aria-pressed={basemap === "osm"}
-          className={`min-h-11 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide lg:min-h-9 ${basemap === "osm" ? "bg-ink text-canvas" : "text-ash hover:text-ink"}`}
-        >
-          OSM
-        </button>
+
+        {home ? (
+          <button
+            type="button"
+            onClick={flyHome}
+            title="Fokus ke lokasi rumah"
+            aria-label="Fokus peta ke lokasi rumah tersimpan"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] border border-brand-line bg-brand-soft px-3 text-[12px] font-semibold text-brand shadow-sm transition-colors hover:bg-brand hover:text-brand-fg lg:min-h-9"
+          >
+            <Home size={14} aria-hidden />
+            <span className="hidden sm:inline">Rumah Saya</span>
+          </button>
+        ) : null}
       </div>
+
+      {pickMode && !error ? (
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
+          <p className="rounded-full bg-brand px-4 py-2 text-[13px] font-semibold text-brand-fg shadow-md">
+            Ketuk atau klik titik lokasi rumah Anda di peta
+          </p>
+        </div>
+      ) : null}
+
+      {/* Legenda warna yang langsung dipahami semua kalangan */}
       {showLegend && !error ? (
-      <div className="absolute bottom-[60px] left-2 z-10 flex max-w-[calc(100%-9rem)] flex-wrap items-center gap-x-1.5 gap-y-0.5 border border-line bg-surface/95 px-2 py-1 lg:bottom-6 lg:block lg:max-w-[190px] lg:py-1.5">
-        <p className="eyebrow hidden lg:block">Warna = level sumber</p>
-        <div className="flex flex-nowrap gap-x-2 gap-y-0.5 lg:mt-1 lg:flex-wrap">
+        <div className="absolute bottom-[68px] left-2.5 z-10 flex max-w-[calc(100%-6rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] border border-line bg-surface/95 px-3 py-2 text-[11.5px] font-medium text-ink shadow-sm lg:bottom-3">
           {legend.map((entry) => (
-            <span key={entry.label} className="flex items-center gap-1 font-mono text-[9px] text-ash">
-              <span className="h-2 w-2 shrink-0" style={{ background: entry.color }} aria-hidden />
-              <span className="hidden lg:inline">{entry.label}</span>
-              <span className="lg:hidden">{entry.short}</span>
+            <span key={entry.label} className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: entry.color }} aria-hidden />
+              <span>{entry.label}</span>
             </span>
           ))}
+          {showPoskos ? (
+            <span className="hidden items-center gap-1.5 sm:inline-flex">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-brand" aria-hidden />
+              <span>Posko</span>
+            </span>
+          ) : null}
+          {selectedRadius ? (
+            <span className="text-hazard-4">· Radius {selectedRadius.radiusKm} km</span>
+          ) : null}
         </div>
-        {selectedRadius ? (
-          <p className="mt-0.5 font-mono text-[9px] text-ash">
-            <span className="hidden lg:inline">Garis putus-putus: </span>radius sumber
-          </p>
-        ) : null}
-        {home && showRings ? <p className="mt-1 font-mono text-[9px] text-ash">Cincin: 5 / 10 / 25 km</p> : null}
-        {pickMode ? <p className="mt-1 font-mono text-[9px] font-semibold text-ink">Klik peta untuk memilih lokasi</p> : null}
-      </div>
       ) : null}
     </div>
   );

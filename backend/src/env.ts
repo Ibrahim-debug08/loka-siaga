@@ -32,7 +32,7 @@ const EnvSchema = z.object({
   JWT_TTL_SECONDS: z.coerce.number().int().min(300).max(604800).default(43200),
   CACHE_TTL_SECONDS: z.coerce.number().int().min(60).max(86400).default(60),
   TOKEN_LOGIN_MIN_INTERVAL_SECONDS: z.coerce.number().int().min(60).max(86400).default(3600),
-  MAGMA_PROVIDER: z.enum(["mock", "magma"]).default("mock"),
+  MAGMA_PROVIDER: z.enum(["mock", "live", "magma"]).default("mock"),
   MAGMA_BASE_URL: z.url().default("https://magma.esdm.go.id/api"),
   MAGMA_APP_ID: z.string().optional().default(""),
   MAGMA_SECRET_KEY: z.string().optional().default(""),

@@ -12,6 +12,7 @@ export function makeTestConfig(overrides: Partial<Record<keyof AppConfig, unknow
     UPLOAD_DIR: mkdtempSync(path.join(tmpdir(), "loka-test-uploads-")),
     FRONTEND_ORIGIN: "http://localhost:3000",
     SEED_DEMO: "true",
+    MAGMA_PROVIDER: "mock",
     CACHE_TTL_SECONDS: "60",
     DEMO_ADMIN_EMAIL: "admin@loka.local",
     DEMO_ADMIN_PASSWORD: "AdminLoka#2026",

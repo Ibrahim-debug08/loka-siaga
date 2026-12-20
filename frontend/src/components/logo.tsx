@@ -1,9 +1,8 @@
 import type { SVGProps } from "react";
 
 /**
- * LOKA-SIAGA brand mark — original inline SVG.
- * Topographic contour rings inside a survey-sheet frame, with a solid summit
- * triangle and registration ticks. No PVMBG/ESDM imagery is referenced.
+ * LOKA-SIAGA brand mark: original inline SVG.
+ * Rounded civic shield-contour badge in Nusantara Teal with summit silhouette.
  */
 export function LokaSiagaMark({ className = "h-9 w-9", ...props }: SVGProps<SVGSVGElement> & { className?: string }) {
   return (
@@ -15,31 +14,13 @@ export function LokaSiagaMark({ className = "h-9 w-9", ...props }: SVGProps<SVGS
       className={className}
       {...props}
     >
-      <rect width="64" height="64" rx="2" fill="#171715" />
-      <g fill="none" stroke="#F5F3EE" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter">
-        <path d="M11 3H3V11" />
-        <path d="M53 3H61V11" />
-        <path d="M61 53V61H53" />
-        <path d="M11 61H3V53" />
+      <rect width="64" height="64" rx="14" fill="var(--loka-brand)" />
+      <g fill="none" stroke="var(--loka-brand-fg)" strokeLinejoin="round">
+        <circle cx="32" cy="32" r="21" strokeWidth="2" opacity="0.35" />
+        <circle cx="32" cy="32" r="14" strokeWidth="2" opacity="0.65" />
       </g>
-      <g fill="none" stroke="#F5F3EE" strokeLinejoin="round">
-        <path
-          d="M32 12 45 16 52 27 49 41 39 51 24 50 13 39 14 24 22 14Z"
-          strokeWidth="1.9"
-          opacity="0.95"
-        />
-        <path
-          d="M32 20 41 23 46 31 44 39 36 46 26 44 18 37 19 28 25 22Z"
-          strokeWidth="1.7"
-          opacity="0.72"
-        />
-        <path
-          d="M32 28 37 32 39 37 34 42 28 40 24 35 26 30Z"
-          strokeWidth="1.5"
-          opacity="0.55"
-        />
-      </g>
-      <path d="M32 31 37 40H27Z" fill="#F5F3EE" />
+      <path d="M32 19 44 41H20Z" fill="var(--loka-brand-fg)" />
+      <path d="M32 29 37 38H27Z" fill="var(--loka-brand)" />
     </svg>
   );
 }
@@ -61,17 +42,17 @@ export function LokaSiagaLogo({
       <LokaSiagaMark className={markClassName ?? (compact ? "h-8 w-8" : "h-9 w-9")} />
       <span className="min-w-0">
         <span
-          className={`block whitespace-nowrap font-heading font-extrabold leading-none tracking-[0.14em] text-ink ${
-            compact ? "text-[13px]" : "text-[15px]"
+          className={`block whitespace-nowrap font-heading font-extrabold leading-none tracking-[-0.01em] text-ink ${
+            compact ? "text-[15px]" : "text-[16px]"
           }`}
         >
           LOKA-SIAGA
         </span>
         {!compact ? (
           <span
-            className={`mt-1 block text-[8px] font-medium uppercase leading-none tracking-[0.22em] text-ash ${sublabelClassName}`}
+            className={`mt-0.5 block text-[11px] font-medium leading-none text-ash ${sublabelClassName}`}
           >
-            Multi-Bahaya Geologi
+            Info &amp; Siaga Bencana
           </span>
         ) : null}
       </span>

@@ -8,108 +8,134 @@ import {
   LogIn,
   LogOut,
   Map as MapIcon,
+  Moon,
   Printer,
   Radar,
+  Search,
+  Sun,
   Tent,
   UserRound,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { ConnectionStatus } from "./connection-status";
+import { useTheme } from "@/lib/theme";
 import { LokaSiagaLogo } from "./logo";
+import { triggerCommandPalette } from "./command-palette";
+import { ReadinessControl } from "./readiness-panel";
+import { EmergencyHelper } from "./emergency-helper";
 import { buttonClass } from "./ui";
 
 const NAV = [
   { href: "/", label: "Peta", icon: MapIcon },
-  { href: "/jarak", label: "Radar Jarak", icon: Radar },
-  { href: "/panduan", label: "Panduan", icon: BookOpen },
+  { href: "/jarak", label: "Cek Rumah", icon: Radar },
   { href: "/posko", label: "Posko", icon: Tent },
-  { href: "/simulator", label: "Simulator", icon: ClipboardList },
+  { href: "/panduan", label: "Panduan", icon: BookOpen },
+  { href: "/simulator", label: "Latihan", icon: ClipboardList },
   { href: "/kartu-siaga", label: "Kartu Siaga", icon: Printer },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
   const { user, loading, logout } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas">
-      <div className="mx-auto flex h-14 max-w-[1500px] items-center justify-between gap-2 px-3 sm:px-4 lg:h-[60px]">
-        <Link href="/" className="min-w-0 shrink" aria-label="LOKA-SIAGA — beranda peta">
-          <span className="lg:hidden">
-            <LokaSiagaLogo variant="compact" markClassName="h-7 w-7" />
-          </span>
-          <span className="hidden lg:inline">
-            <LokaSiagaLogo variant="full" markClassName="h-9 w-9" />
-          </span>
-        </Link>
+    <header className="no-print sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-[4px]">
+      <div className="mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-3 px-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-5">
+          <Link href="/" className="min-w-0 shrink-0" aria-label="LOKA-SIAGA: beranda peta">
+            <span className="sm:hidden">
+              <LokaSiagaLogo variant="compact" markClassName="h-8 w-8" />
+            </span>
+            <span className="hidden sm:inline">
+              <LokaSiagaLogo variant="full" markClassName="h-9 w-9" />
+            </span>
+          </Link>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          <ConnectionStatus />
-          {loading ? (
-            <span className="hidden font-mono text-[9px] uppercase tracking-wide text-ash sm:inline">Memeriksa…</span>
-          ) : user ? (
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-0.5 lg:flex">
+            {NAV.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-10 shrink-0 items-center rounded-[10px] px-2.5 text-[13px] font-semibold transition-colors xl:px-3 ${
+                    active
+                      ? "bg-brand-soft text-brand"
+                      : "text-ash hover:bg-inset hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <ReadinessControl />
+
+          <button
+            type="button"
+            onClick={triggerCommandPalette}
+            aria-label="Cari cepat bahaya, posko, atau panduan (Ctrl+K)"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] border border-line bg-canvas px-3 text-[13px] font-medium text-ash transition-colors hover:border-brand/50 hover:text-ink lg:h-10"
+          >
+            <Search size={15} aria-hidden />
+            <span className="hidden xl:inline">Cari…</span>
+            <kbd className="hidden xl:inline">Ctrl K</kbd>
+          </button>
+
+          <EmergencyHelper />
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode malam"}
+            title={theme === "dark" ? "Mode terang" : "Mode malam"}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-surface text-ink transition-colors hover:border-brand/50 hover:bg-inset lg:h-10 lg:w-10"
+          >
+            {theme === "dark" ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
+          </button>
+
+          {loading ? null : user ? (
             <>
               <Link
                 href="/posko/kelola"
-                className="hidden min-h-9 items-center gap-1.5 border border-line bg-surface px-2.5 text-[11px] font-semibold hover:border-ash lg:inline-flex"
+                className="hidden min-h-10 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 text-[13px] font-semibold hover:border-brand/50 lg:inline-flex"
               >
-                <UserRound size={13} aria-hidden /> {user.name}
+                <UserRound size={15} aria-hidden /> {user.name}
               </Link>
               <Link
                 href="/posko/kelola"
-                className="inline-flex h-11 w-11 items-center justify-center border border-line bg-surface text-ink lg:hidden"
-                aria-label={`Kelola posko — ${user.name}`}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-surface text-ink lg:hidden"
+                aria-label={`Kelola posko (${user.name})`}
               >
                 <UserRound size={17} aria-hidden />
               </Link>
-              <span className="hidden lg:inline-flex">
-                <button
-                  type="button"
-                  onClick={() => void logout()}
-                  className={buttonClass("ghost", "min-h-9 px-2.5 text-[11px]")}
-                  aria-label="Keluar dari sesi"
-                >
-                  <LogOut size={13} aria-hidden /> Keluar
-                </button>
-              </span>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className={buttonClass("ghost", "hidden min-h-10 px-2.5 text-[13px] lg:inline-flex")}
+                aria-label="Keluar dari sesi"
+              >
+                <LogOut size={15} aria-hidden /> Keluar
+              </button>
             </>
           ) : (
-            <Link
-              href="/masuk"
-              className={buttonClass("secondary", "min-h-11 min-w-11 px-2.5 text-[11px]")}
-            >
-              <LogIn size={14} aria-hidden /> <span className="hidden sm:inline">Masuk</span>
-            </Link>
+            <span className="hidden sm:inline-flex">
+              <Link
+                href="/masuk"
+                className={buttonClass("secondary", "min-h-10 px-3 text-[13px]")}
+              >
+                <LogIn size={15} aria-hidden /> Masuk
+              </Link>
+            </span>
           )}
         </div>
       </div>
-
-      <nav aria-label="Navigasi utama" className="hidden border-t border-line/80 lg:block">
-        <div className="mx-auto flex max-w-[1500px] gap-0 px-1 sm:px-3">
-          {NAV.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2.5 py-2 text-[12px] font-medium sm:px-3 ${
-                  active ? "text-ink" : "text-ash hover:text-ink"
-                }`}
-              >
-                <Icon size={13} aria-hidden /> {item.label}
-                <span
-                  aria-hidden
-                  className={`absolute inset-x-2 bottom-0 h-0.5 ${active ? "bg-ink" : "bg-transparent"}`}
-                />
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
     </header>
   );
 }

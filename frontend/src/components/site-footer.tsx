@@ -3,72 +3,76 @@ import { LokaSiagaLogo } from "./logo";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-[1500px] gap-6 px-4 py-8 sm:grid-cols-3">
+    <footer className="no-print mt-auto border-t border-line bg-surface">
+      <div className="mx-auto grid max-w-[1520px] gap-6 px-4 py-8 sm:grid-cols-3 sm:px-5">
         <div>
           <LokaSiagaLogo variant="full" markClassName="h-9 w-9" />
-          <p className="mt-3 max-w-xs text-[12px] leading-relaxed text-ash">
-            Platform aksi dan ketangguhan komunitas untuk menghadapi bahaya geologi dan cuaca ekstrem: gunungapi,
-            gempabumi, tsunami, gerakan tanah, dan angin puting beliung.
+          <p className="mt-3 max-w-xs text-[13.5px] leading-relaxed text-ash">
+            Layanan informasi dan kesiapsiagaan keluarga untuk gunungapi, gempabumi, tsunami, tanah longsor, dan angin
+            puting beliung.
           </p>
-          <p className="mt-3 border-l-2 border-ink pl-2 text-[11px] leading-relaxed text-ash">
-            Aplikasi ini bukan merupakan kanal peringatan resmi PVMBG. Selalu ikuti arahan pemerintah dan kanal resmi.
+          <p className="mt-3 rounded-[10px] border border-line bg-inset px-3 py-2 text-[12px] leading-relaxed text-ash">
+            Aplikasi ini bukan kanal peringatan resmi PVMBG. Selalu ikuti arahan pemerintah, BMKG, dan BPBD setempat.
           </p>
         </div>
 
         <div>
-          <p className="eyebrow">Sumber data</p>
-          <ul className="mt-2 space-y-1.5 text-[12px] text-ash">
+          <p className="text-[13px] font-bold text-ink">Sumber informasi</p>
+          <ul className="mt-2.5 space-y-1.5 text-[13px] text-ash">
             <li>
-              <span className="font-semibold text-ink">MAGMA Indonesia, PVMBG</span> — data demonstrasi
+              <span className="font-semibold text-ink">MAGMA Indonesia, PVMBG</span> (tingkat aktivitas gunungapi)
             </li>
             <li>
-              <span className="font-semibold text-ink">BMKG</span> — rujukan cuaca untuk puting beliung
+              <span className="font-semibold text-ink">BMKG Open Data</span> (gempabumi &amp; potensi tsunami)
             </li>
             <li>
               Peta:{" "}
-              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener" className="underline decoration-line underline-offset-2 hover:text-ink">
-                © OpenStreetMap contributors
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="underline hover:text-brand"
+              >
+                OpenStreetMap contributors
               </a>{" "}
-              (ODbL)
+              &amp;{" "}
+              <a
+                href="https://opentopomap.org/about"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="underline hover:text-brand"
+              >
+                OpenTopoMap
+              </a>
             </li>
-            <li>
-              Kartografi:{" "}
-              <a href="https://opentopomap.org/about" target="_blank" rel="noreferrer noopener" className="underline decoration-line underline-offset-2 hover:text-ink">
-                © OpenTopoMap
-              </a>{" "}
-              (CC-BY-SA)
-            </li>
-            <li>Data posko: relawan LOKA-SIAGA</li>
+            <li>Data posko diisi oleh relawan LOKA-SIAGA</li>
           </ul>
         </div>
 
         <div>
-          <p className="eyebrow">Informasi</p>
-          <ul className="mt-2 space-y-1 text-[12px] text-ash">
+          <p className="text-[13px] font-bold text-ink">Menu cepat</p>
+          <ul className="mt-2 space-y-1 text-[13px] text-ash">
             {[
-              ["/panduan", "Panduan mitigasi"],
-              ["/kartu-siaga", "Kartu siaga keluarga"],
-              ["/simulator", "Simulator literasi"],
-              ["/posko", "Direktori posko"],
-              ["/tentang", "Tentang, atribusi & lisensi"],
+              ["/jarak", "Cek jarak dari rumah"],
+              ["/panduan", "Panduan keselamatan & Tas Siaga"],
+              ["/kartu-siaga", "Kartu Siaga Keluarga A5"],
+              ["/simulator", "Latihan keputusan darurat"],
+              ["/posko", "Direktori posko relawan"],
+              ["/tentang", "Tentang, privasi & lisensi"],
             ].map(([href, label]) => (
               <li key={href}>
-                <Link href={href} className="inline-flex min-h-11 items-center hover:text-ink lg:min-h-7">
+                <Link href={href} className="inline-flex min-h-10 items-center hover:text-brand lg:min-h-8">
                   {label}
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-wide text-ash">
-            Darurat: <span className="font-semibold text-ink">112</span>
-          </p>
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-2 px-4 py-3 font-mono text-[9px] uppercase leading-relaxed tracking-wide text-ash sm:text-[10px]">
-          <span>© {new Date().getFullYear()} LOKA-SIAGA · Open source</span>
-          <span>Bukan kanal peringatan resmi · Data demonstrasi kecuali dinyatakan lain</span>
+        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-2 px-4 py-3 text-[12px] text-ash sm:px-5">
+          <span>© {new Date().getFullYear()} LOKA-SIAGA · Proyek terbuka (open source)</span>
+          <span>Bukan kanal peringatan resmi PVMBG · Nomor darurat nasional: 112</span>
         </div>
       </div>
     </footer>

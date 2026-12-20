@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import type { HazardData, HazardItem, HazardKind } from "@loka/shared";
-import { HAZARD_KIND_LABEL, HAZARD_KINDS } from "@loka/shared";
-import { LocateFixed, MapPin, Navigation, Info } from "lucide-react";
+import { HAZARD_KIND_LABEL, HAZARD_KINDS, ROUTE_STATUS_LABEL } from "@loka/shared";
+import { Info, LocateFixed, MapPin, Navigation, Tent, Trash2 } from "lucide-react";
 import { useHazards } from "@/lib/hazards";
+import { usePoskos } from "@/lib/poskos";
 import { useHomeLocation } from "@/lib/use-home";
 import { haversineKm, type LatLng } from "@/lib/geo";
 import { formatDistance } from "@/lib/format";
@@ -13,12 +15,25 @@ import { Checklist } from "@/components/checklist";
 import { ComplianceMetadataBar } from "@/components/compliance-metadata-bar";
 import { HazardStatusBadge } from "@/components/hazard-status-badge";
 import { HazardSourceLine } from "@/components/hazard-source-line";
-import { Field, TextInput, buttonClass, AlertNote, EmptyState } from "@/components/ui";
+import { AlertNote, EmptyState, Field, TextInput, buttonClass } from "@/components/ui";
 
 const HazardMap = dynamic(() => import("@/components/hazard-map").then((m) => m.HazardMap), {
   ssr: false,
-  loading: () => <div className="grid h-[420px] place-items-center border border-line bg-[#e6e2d8] lg:h-[540px]"><span className="font-mono text-xs text-ash">Memuat peta…</span></div>,
+  loading: () => (
+    <div className="grid h-[420px] place-items-center border border-line bg-map-bg lg:h-[540px]">
+      <span className="font-mono text-xs text-ash">Memuat peta…</span>
+    </div>
+  ),
 });
+
+const CITY_PRESETS: { name: string; lat: number; lng: number }[] = [
+  { name: "Yogyakarta", lat: -7.7956, lng: 110.3695 },
+  { name: "Bandung", lat: -6.9175, lng: 107.6191 },
+  { name: "Padang", lat: -0.9471, lng: 100.4172 },
+  { name: "Palu", lat: -0.8917, lng: 119.8707 },
+  { name: "Manado", lat: 1.4748, lng: 124.8421 },
+  { name: "Denpasar", lat: -8.6705, lng: 115.2126 },
+];
 
 function itemsFor(data: HazardData, kind: HazardKind): HazardItem[] {
   if (kind === "volcano") return data.volcanoes;
@@ -37,7 +52,8 @@ interface Nearest {
 
 export default function RadarPage() {
   const { data, meta, loading, error } = useHazards();
-  const { home, loaded, setHome } = useHomeLocation();
+  const { poskos } = usePoskos();
+  const { home, loaded, setHome, clearHome } = useHomeLocation();
   const [picked, setPicked] = useState<LatLng | null>(null);
   const [label, setLabel] = useState("Lokasi rumah");
   const [pickMode, setPickMode] = useState(false);
@@ -61,6 +77,14 @@ export default function RadarPage() {
     }).filter((v): v is Nearest => Boolean(v));
   }, [data, point]);
 
+  const nearestPosko = useMemo(() => {
+    if (!point || poskos.length === 0) return null;
+    const ranked = poskos
+      .map((posko) => ({ posko, km: haversineKm(point, { lat: posko.lat, lng: posko.lng }) }))
+      .sort((a, b) => a.km - b.km);
+    return ranked[0] ?? null;
+  }, [point, poskos]);
+
   const nearestByKind = useMemo(() => {
     const map = new Map<HazardKind, Nearest>();
     for (const entry of nearest) map.set(entry.kind, entry);
@@ -69,13 +93,21 @@ export default function RadarPage() {
 
   const savePoint = () => {
     if (!picked) {
-      setNotice("Pilih titik di peta atau gunakan lokasi perangkat terlebih dahulu.");
+      setNotice("Pilih titik di peta, pilih kota cepat, atau gunakan lokasi perangkat terlebih dahulu.");
       return;
     }
     setHome(picked, label || "Lokasi rumah");
     setPicked(null);
     setPickMode(false);
     setNotice("Lokasi rumah tersimpan di perangkat ini.");
+  };
+
+  const applyPreset = (preset: (typeof CITY_PRESETS)[number]) => {
+    setPicked({ lat: preset.lat, lng: preset.lng });
+    setLabel(`Area ${preset.name}`);
+    setPickMode(false);
+    setGeoError(null);
+    setNotice(`Titik pratinjau diarahkan ke ${preset.name}. Klik Simpan lokasi jika ingin menjadikannya lokasi rumah.`);
   };
 
   const useGeolocation = () => {
@@ -107,15 +139,14 @@ export default function RadarPage() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
         <div>
-          <p className="eyebrow">Radar jarak · aksi personal</p>
-          <h1 className="mt-1 font-heading text-2xl font-extrabold leading-none sm:text-3xl">Hitung Jarak &amp; Siapkan Aksi</h1>
+          <h1 className="font-heading text-2xl font-extrabold leading-none sm:text-3xl">Hitung Jarak &amp; Siapkan Aksi</h1>
           <p className="mt-1.5 max-w-2xl text-[13px] leading-snug text-ash">
-            Pilih lokasi rumah untuk melihat jarak garis lurus ke titik bahaya terdekat, lalu isi ceklis mitigasi per jenis
-            bahaya.
+            Pilih lokasi rumah untuk melihat jarak garis lurus ke titik bahaya dan posko terdekat, lalu isi ceklis
+            mitigasi per jenis bahaya.
           </p>
         </div>
-        <span className="border border-[#b45309] bg-surface px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-[#7c3a06]">
-          Jarak bukan zona aman resmi
+        <span className="rounded-full border border-hazard-2/40 bg-tone-warning px-3 py-1 text-[12px] font-semibold text-hazard-2">
+          Jarak garis lurus, bukan zona aman resmi
         </span>
       </div>
 
@@ -126,6 +157,8 @@ export default function RadarPage() {
             activeKinds={[...HAZARD_KINDS]}
             selectedId={null}
             onSelect={(item) => setActiveKind(item.kind)}
+            poskos={poskos}
+            showPoskos
             home={point}
             showRings
             pickMode={pickMode}
@@ -138,19 +171,45 @@ export default function RadarPage() {
             className="h-[360px] lg:h-[540px]"
           />
 
-          <div className="panel space-y-2 p-3">
+          <div className="panel space-y-2.5 p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" className={buttonClass(pickMode ? "primary" : "secondary")} onClick={() => setPickMode((v) => !v)}>
+              <button
+                type="button"
+                className={buttonClass(pickMode ? "primary" : "secondary")}
+                onClick={() => setPickMode((v) => !v)}
+              >
                 <MapPin size={14} aria-hidden /> {pickMode ? "Klik peta untuk memilih…" : "Pilih titik di peta"}
               </button>
               <button type="button" className={buttonClass("secondary")} onClick={useGeolocation}>
                 <LocateFixed size={14} aria-hidden /> Gunakan lokasi perangkat
               </button>
               {home ? (
-                <span className="font-mono text-[10px] text-ash">
-                  Tersimpan: {home.lat.toFixed(5)}, {home.lng.toFixed(5)}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearHome();
+                    setPicked(null);
+                    setNotice("Lokasi rumah tersimpan telah dihapus.");
+                  }}
+                  className={buttonClass("ghost", "text-xs text-ash hover:text-hazard-4")}
+                >
+                  <Trash2 size={13} aria-hidden /> Hapus lokasi
+                </button>
               ) : null}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2.5">
+              <span className="text-[12px] font-semibold text-ash">Pilih cepat area:</span>
+              {CITY_PRESETS.map((city) => (
+                <button
+                  key={city.name}
+                  type="button"
+                  onClick={() => applyPreset(city)}
+                  className="min-h-9 rounded-full border border-line bg-canvas px-3 text-[12px] font-semibold text-ink transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand lg:min-h-8"
+                >
+                  {city.name}
+                </button>
+              ))}
             </div>
 
             <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -165,6 +224,10 @@ export default function RadarPage() {
             {picked ? (
               <p className="mono-num text-[11px] text-ash">
                 Titik dipilih: {picked.lat.toFixed(5)}, {picked.lng.toFixed(5)}
+              </p>
+            ) : home ? (
+              <p className="mono-num text-[11px] text-ash">
+                Tersimpan: {home.label} ({home.lat.toFixed(5)}, {home.lng.toFixed(5)})
               </p>
             ) : null}
             {geoError ? <AlertNote tone="warning">{geoError}</AlertNote> : null}
@@ -182,9 +245,34 @@ export default function RadarPage() {
 
           {loaded && !point ? (
             <EmptyState title="Lokasi rumah belum dipilih">
-              Klik tombol <span className="font-semibold text-ink">Pilih titik di peta</span> atau gunakan lokasi perangkat
-              untuk mulai menghitung jarak.
+              Klik tombol <span className="font-semibold text-ink">Pilih titik di peta</span>, pilih area cepat, atau
+              gunakan lokasi perangkat untuk mulai menghitung jarak.
             </EmptyState>
+          ) : null}
+
+          {nearestPosko ? (
+            <article className="panel border-brand-line bg-brand-soft p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-brand">
+                  <Tent size={14} aria-hidden /> Posko relawan terdekat
+                </span>
+                <span className="mono-num font-heading text-base font-extrabold text-brand">
+                  {formatDistance(nearestPosko.km)}
+                </span>
+              </div>
+              <p className="mt-1 font-heading text-[15px] font-bold leading-tight text-ink">{nearestPosko.posko.name}</p>
+              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[12.5px] text-ash">
+                <span>
+                  {nearestPosko.posko.village} · Jalur {ROUTE_STATUS_LABEL[nearestPosko.posko.route_status]}
+                </span>
+                <Link
+                  href={`/posko?pilih=${encodeURIComponent(nearestPosko.posko.id)}`}
+                  className="font-semibold text-brand underline hover:text-brand-hover"
+                >
+                  Lihat posko
+                </Link>
+              </div>
+            </article>
           ) : null}
 
           {point && nearest.length > 0 ? (
@@ -194,7 +282,7 @@ export default function RadarPage() {
                 <span className="font-mono text-[9px] uppercase tracking-wide text-ash">Haversine</span>
               </div>
               {nearest.map(({ kind, item, km }) => (
-                <article key={kind} className={`panel p-2.5 ${activeKind === kind ? "border-ink" : ""}`}>
+                <article key={kind} className={`panel p-2.5 transition-colors ${activeKind === kind ? "border-ink" : ""}`}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ash">{HAZARD_KIND_LABEL[kind]}</span>
                     <span className="mono-num font-heading text-base font-bold">{formatDistance(km)}</span>
@@ -226,7 +314,11 @@ export default function RadarPage() {
                       Titik acuan adalah pusat jalur dampak, bukan batas zona aman. Pantau BMKG untuk peringatan cuaca resmi.
                     </p>
                   ) : null}
-                  {meta ? <div className="mt-1 border-t border-line/70 pt-1"><HazardSourceLine meta={meta} /></div> : null}
+                  {meta ? (
+                    <div className="mt-1 border-t border-line/70 pt-1">
+                      <HazardSourceLine meta={meta} />
+                    </div>
+                  ) : null}
                 </article>
               ))}
             </div>
@@ -244,8 +336,8 @@ export default function RadarPage() {
             type="button"
             aria-pressed={activeKind === kind}
             onClick={() => setActiveKind(kind)}
-            className={`inline-flex min-h-11 items-center border px-3 text-xs font-medium ${
-              activeKind === kind ? "border-ink bg-ink text-canvas" : "border-line bg-surface text-ash hover:text-ink"
+            className={`inline-flex min-h-11 items-center rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
+              activeKind === kind ? "border-brand bg-brand text-brand-fg" : "border-line bg-surface text-ash hover:border-brand/40 hover:text-ink"
             }`}
           >
             <Navigation size={12} className="mr-1" aria-hidden />

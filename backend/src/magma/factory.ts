@@ -1,4 +1,5 @@
 import type { AppConfig } from "../env.js";
+import { LivePublicProvider } from "./LivePublicProvider.js";
 import { MockMagmaProvider } from "./MockMagmaProvider.js";
 import { TokenManager } from "./TokenManager.js";
 import { MagmaUpstreamError, type MagmaProvider } from "./types.js";
@@ -25,6 +26,9 @@ export interface ProviderBundle {
 export function createProvider(config: AppConfig): ProviderBundle {
   if (config.MAGMA_PROVIDER === "mock") {
     return { provider: new MockMagmaProvider(40) };
+  }
+  if (config.MAGMA_PROVIDER === "live") {
+    return { provider: new LivePublicProvider() };
   }
 
   // Struktur login siap dipakai saat endpoint resmi tersedia.

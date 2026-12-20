@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const backend = process.env.BACKEND_INTERNAL_URL ?? "http://127.0.0.1:4000";
+const backend = process.env.BACKEND_INTERNAL_URL ?? (process.env.VERCEL ? "" : "http://127.0.0.1:4000");
 
 const csp = [
   "default-src 'self'",
@@ -20,7 +20,9 @@ const csp = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  transpilePackages: ["@loka/shared"],
   async rewrites() {
+    if (!backend) return [];
     return [
       { source: "/api/:path*", destination: `${backend}/api/:path*` },
       { source: "/uploads/:path*", destination: `${backend}/uploads/:path*` },

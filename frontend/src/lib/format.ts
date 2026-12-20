@@ -1,9 +1,9 @@
 const WIB = "Asia/Jakarta";
 
 export function formatDateTimeWib(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   const parts = new Intl.DateTimeFormat("id-ID", {
     timeZone: WIB,
     day: "2-digit",
@@ -18,9 +18,9 @@ export function formatDateTimeWib(iso: string | null | undefined): string {
 }
 
 export function formatClockWib(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return new Intl.DateTimeFormat("id-ID", {
     timeZone: WIB,
     hour: "2-digit",
@@ -30,7 +30,7 @@ export function formatClockWib(iso: string | null | undefined): string {
 }
 
 export function formatDistance(km: number | null): string {
-  if (km === null || !Number.isFinite(km)) return "—";
+  if (km === null || !Number.isFinite(km)) return "-";
   if (km < 1) return `${Math.round(km * 1000)} m`;
   if (km < 10) return `${km.toFixed(1)} km`;
   return `${Math.round(km)} km`;

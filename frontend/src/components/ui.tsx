@@ -7,13 +7,13 @@ import type {
 } from "react";
 
 const BASE =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[2px] border px-3.5 py-2 text-[13px] font-semibold tracking-[0.01em] transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border px-4 py-2 text-[14px] font-semibold transition-colors active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0";
 
 const VARIANTS = {
-  primary: "border-ink bg-ink text-canvas hover:bg-[#2d2d29] active:bg-black",
-  secondary: "border-line bg-surface text-ink hover:border-ash hover:bg-inset active:bg-inset",
+  primary: "border-brand bg-brand text-brand-fg hover:bg-brand-hover",
+  secondary: "border-line bg-surface text-ink hover:border-brand/50 hover:bg-inset active:bg-inset",
   ghost: "border-transparent bg-transparent text-ink hover:bg-inset",
-  danger: "border-hazard-4 bg-surface text-hazard-4 hover:bg-[#f8ecec]",
+  danger: "border-hazard-4 bg-hazard-4 text-white hover:opacity-90",
 } as const;
 
 export function buttonClass(variant: keyof typeof VARIANTS = "primary", extra = ""): string {
@@ -48,11 +48,11 @@ export function Field({
 }) {
   return (
     <label htmlFor={htmlFor} className="block min-w-0">
-      <span className="mb-1.5 block text-[12px] font-semibold tracking-[0.01em] text-ink">{label}</span>
+      <span className="mb-1.5 block text-[13px] font-semibold text-ink">{label}</span>
       {children}
-      {hint && !error ? <span className="mt-1 block text-[11px] leading-snug text-ash">{hint}</span> : null}
+      {hint && !error ? <span className="mt-1 block text-[12px] leading-snug text-ash">{hint}</span> : null}
       {error ? (
-        <span className="mt-1 block text-[11px] font-medium text-hazard-4" role="alert">
+        <span className="mt-1 block text-[12px] font-medium text-hazard-4" role="alert">
           {error}
         </span>
       ) : null}
@@ -61,7 +61,7 @@ export function Field({
 }
 
 const FIELD =
-  "min-h-[44px] w-full rounded-[2px] border border-line bg-surface px-3 py-2.5 text-[14px] text-ink placeholder:text-ash/70 hover:border-ash focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink";
+  "min-h-[44px] w-full rounded-[10px] border border-line bg-surface px-3.5 py-2.5 text-[14.5px] text-ink placeholder:text-ash/70 hover:border-ash/60 focus:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand";
 
 export function TextInput({ className = "", ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`${FIELD} ${className}`} {...props} />;
@@ -83,16 +83,19 @@ export function EmptyState({
   title,
   children,
   icon,
+  action,
 }: {
   title: string;
   children?: ReactNode;
   icon?: ReactNode;
+  action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center border border-dashed border-line bg-surface px-5 py-8 text-center">
+    <div className="flex flex-col items-center rounded-[14px] border border-dashed border-line bg-surface px-5 py-8 text-center">
       {icon ? <div className="mb-3 text-ash" aria-hidden>{icon}</div> : null}
-      <p className="font-heading text-[14px] font-bold">{title}</p>
-      {children ? <div className="mt-1 max-w-sm text-[12px] leading-relaxed text-ash">{children}</div> : null}
+      <p className="font-heading text-[15px] font-bold text-ink">{title}</p>
+      {children ? <div className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-ash">{children}</div> : null}
+      {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
 }
@@ -106,17 +109,17 @@ export function AlertNote({
 }) {
   const toneClass =
     tone === "danger"
-      ? "border-hazard-4 bg-[#fbf0f0]"
+      ? "border-hazard-4/40 bg-tone-danger text-ink"
       : tone === "warning"
-        ? "border-[#b45309] bg-[#fbf4e8]"
+        ? "border-hazard-2/40 bg-tone-warning text-ink"
         : tone === "success"
-          ? "border-hazard-1 bg-[#f0f7f1]"
-          : "border-line bg-inset";
-  return <div className={`rounded-[2px] border px-3 py-2 text-[12px] leading-relaxed ${toneClass}`}>{children}</div>;
+          ? "border-hazard-1/40 bg-tone-success text-ink"
+          : "border-line bg-inset text-ink";
+  return <div className={`rounded-[12px] border px-3.5 py-2.5 text-[13px] leading-relaxed ${toneClass}`}>{children}</div>;
 }
 
 export function Skeleton({ className = "h-4 w-full" }: { className?: string }) {
-  return <div className={`animate-pulse bg-inset ${className}`} aria-hidden />;
+  return <div className={`animate-pulse rounded-md bg-inset ${className}`} aria-hidden />;
 }
 
 export function LoadingPanel({
@@ -129,16 +132,16 @@ export function LoadingPanel({
   className?: string;
 }) {
   return (
-    <div className={`panel space-y-2 p-3 ${className}`} role="status" aria-live="polite">
+    <div className={`panel space-y-2.5 p-4 ${className}`} role="status" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-3 w-12" />
+        <Skeleton className="h-3.5 w-28" />
+        <Skeleton className="h-3.5 w-14" />
       </div>
       {Array.from({ length: lines }).map((_, index) => (
-        <Skeleton key={index} className={`h-3 ${index === 0 ? "w-4/5" : index === 1 ? "w-full" : "w-2/3"}`} />
+        <Skeleton key={index} className={`h-3.5 ${index === 0 ? "w-4/5" : index === 1 ? "w-full" : "w-2/3"}`} />
       ))}
       <p className="sr-only">{label}</p>
-      <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ash">{label}…</p>
+      <p className="text-[12px] font-medium text-ash">{label}…</p>
     </div>
   );
 }

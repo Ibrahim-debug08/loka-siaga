@@ -389,10 +389,10 @@ export function KelolaDashboard() {
                 <div className="px-3 py-2">
                   <p className="text-[12px] leading-snug text-ash">
                     <span className="font-semibold text-ink">Kapasitas:</span> {posko.capacity} orang ·{" "}
-                    <span className="font-semibold text-ink">Kontak:</span> {posko.contact || "—"}
+                    <span className="font-semibold text-ink">Kontak:</span> {posko.contact || "-"}
                   </p>
                   <p className="mt-1 text-[12px] leading-snug text-ash">
-                    <span className="font-semibold text-ink">Logistik:</span> {posko.logistics_needs || "—"}
+                    <span className="font-semibold text-ink">Logistik:</span> {posko.logistics_needs || "-"}
                   </p>
 
                   {posko.photos.length > 0 ? (

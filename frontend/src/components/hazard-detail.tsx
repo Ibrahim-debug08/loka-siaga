@@ -1,148 +1,262 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import type { HazardItem, HazardMeta } from "@loka/shared";
 import { HAZARD_KIND_LABEL } from "@loka/shared";
-import { MapPin, MoveUpRight, Star } from "lucide-react";
-import { FieldCard, FieldGrid } from "./field-card";
-import { HazardStatusBadge } from "./hazard-status-badge";
+import {
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  MapPin,
+  Share2,
+  Star,
+} from "lucide-react";
+import { HazardStatusBadge, hazardPlainSummary } from "./hazard-status-badge";
 import { HazardKindGlyph } from "./hazard-kind-glyph";
 import { haversineKm, type LatLng } from "@/lib/geo";
 import { useWatchlist } from "@/lib/watchlist";
 import { formatCoord, formatDistance, formatMagnitude } from "@/lib/format";
 
-export function HazardDetail({ item, home = null }: { item: HazardItem; meta?: HazardMeta; home?: LatLng | null }) {
+function FactTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="rounded-[10px] border border-line/80 bg-inset/70 px-3 py-2.5">
+      <p className="text-[11.5px] font-medium text-ash">{label}</p>
+      <p className="mono-num mt-0.5 text-[14.5px] font-bold leading-snug text-ink">{value}</p>
+      {hint ? <p className="mt-0.5 text-[11px] leading-snug text-ash">{hint}</p> : null}
+    </div>
+  );
+}
+
+export function HazardDetail({
+  item,
+  home = null,
+  index,
+  total,
+  onPrev,
+  onNext,
+}: {
+  item: HazardItem;
+  meta?: HazardMeta;
+  home?: LatLng | null;
+  index?: number;
+  total?: number;
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
   const { watched, toggle } = useWatchlist();
   const isWatched = watched.has(item.id);
+  const [copied, setCopied] = useState(false);
+
+  const osmUrl = `https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=12/${item.lat}/${item.lng}`;
+  const homeKm = home ? haversineKm(home, { lat: item.lat, lng: item.lng }) : null;
+  const reportMatch = item.description.match(/https:\/\/magma\.esdm\.go\.id\/v1\/[^\s]+/);
+  const reportUrl = reportMatch ? reportMatch[0] : null;
+  const cleanDescription = reportUrl
+    ? item.description.replace(/\s*Laporan resmi:\s*https:\/\/magma\.esdm\.go\.id\/v1\/[^\s]+/, "").trim()
+    : item.description;
+
+  const copySummary = async () => {
+    const lines = [
+      `Info Siaga LOKA-SIAGA (${HAZARD_KIND_LABEL[item.kind]})`,
+      `${item.name} - Status: ${item.status_label}`,
+      `Wilayah: ${item.province}${"location" in item ? `, ${item.location}` : ""}`,
+      homeKm !== null ? `Jarak garis lurus dari rumah: ${formatDistance(homeKm)}` : "",
+      `Saran tindakan: ${item.recommendation}`,
+      "Catatan: Data contoh berbasis MAGMA Indonesia (PVMBG). Bukan kanal peringatan resmi.",
+    ].filter(Boolean);
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Clipboard tidak tersedia.
+    }
+  };
 
   return (
-    <article className="panel overflow-hidden">
-      <header className="border-b border-line px-3 py-2.5">
+    <article className="panel-elevated overflow-hidden">
+      <header className="border-b border-line px-4 py-3.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ash">
-            <HazardKindGlyph kind={item.kind} size={13} /> {HAZARD_KIND_LABEL[item.kind]}
+          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-brand">
+            <HazardKindGlyph kind={item.kind} size={15} /> {HAZARD_KIND_LABEL[item.kind]}
           </span>
-          <HazardStatusBadge level={item.level} label={item.status_label} size="sm" />
+          <div className="flex items-center gap-1.5">
+            {typeof index === "number" && typeof total === "number" && total > 1 && onPrev && onNext ? (
+              <div
+                className="inline-flex items-center rounded-[8px] border border-line bg-canvas"
+                role="group"
+                aria-label="Navigasi kejadian"
+              >
+                <button
+                  type="button"
+                  onClick={onPrev}
+                  aria-label="Kejadian sebelumnya ([)"
+                  title="Sebelumnya ([)"
+                  className="grid h-8 w-8 place-items-center text-ash hover:text-brand"
+                >
+                  <ChevronLeft size={15} aria-hidden />
+                </button>
+                <span className="mono-num border-x border-line px-2 text-[11px] font-semibold text-ink">
+                  {index + 1}/{total}
+                </span>
+                <button
+                  type="button"
+                  onClick={onNext}
+                  aria-label="Kejadian berikutnya (])"
+                  title="Berikutnya (])"
+                  className="grid h-8 w-8 place-items-center text-ash hover:text-brand"
+                >
+                  <ChevronRight size={15} aria-hidden />
+                </button>
+              </div>
+            ) : null}
+            <button
+              type="button"
+              aria-pressed={isWatched}
+              aria-label={isWatched ? `Hapus ${item.name} dari pantauan` : `Simpan ${item.name} ke pantauan`}
+              title={isWatched ? "Hapus dari pantauan" : "Simpan ke pantauan"}
+              onClick={() => toggle(item.id)}
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-[8px] border transition-colors ${
+                isWatched
+                  ? "border-brand bg-brand text-brand-fg"
+                  : "border-line bg-surface text-ash hover:border-brand/50 hover:text-brand"
+              }`}
+            >
+              <Star size={15} fill={isWatched ? "currentColor" : "none"} aria-hidden />
+            </button>
+          </div>
         </div>
-        <div className="mt-1.5 flex items-start justify-between gap-2">
-          <h2 className="font-heading text-lg font-bold leading-tight">{item.name}</h2>
-          <button
-            type="button"
-            aria-pressed={isWatched}
-            aria-label={isWatched ? `Hapus ${item.name} dari pantauan` : `Pantau ${item.name}`}
-            title={isWatched ? "Hapus dari pantauan" : "Tambah ke pantauan"}
-            onClick={() => toggle(item.id)}
-            className={`grid min-h-11 min-w-11 shrink-0 place-items-center border lg:min-h-8 lg:min-w-8 ${
-              isWatched ? "border-ink bg-ink text-canvas" : "border-line bg-surface text-ash hover:text-ink"
-            }`}
-          >
-            <Star size={14} fill={isWatched ? "currentColor" : "none"} aria-hidden />
-          </button>
-        </div>
-        <p className="mt-1 flex items-start gap-1 text-xs text-ash">
-          <MapPin size={12} className="mt-0.5 shrink-0" aria-hidden />
+
+        <h2 className="mt-2 font-heading text-xl font-extrabold leading-snug text-ink">{item.name}</h2>
+
+        <p className="mt-1 flex items-center gap-1.5 text-[13px] text-ash">
+          <MapPin size={14} className="shrink-0" aria-hidden />
           <span>
             {item.province}
             {"location" in item ? ` · ${item.location}` : ""}
           </span>
         </p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <HazardStatusBadge level={item.level} label={item.status_label} size="md" />
+          {homeKm !== null ? (
+            <span className="mono-num inline-flex items-center rounded-full border border-brand-line bg-brand-soft px-2.5 py-1 text-[12px] font-bold text-brand">
+              {formatDistance(homeKm)} dari rumah
+            </span>
+          ) : null}
+        </div>
+        <p className="mt-2 text-[13px] leading-snug text-ash">{hazardPlainSummary(item.level)}</p>
       </header>
 
-      <div className="px-3 py-2">
-        <FieldGrid>
+      <div className="space-y-3.5 px-4 py-3.5">
+        {/* Prioritas utama bagi orang umum: apa yang harus dilakukan */}
+        <div className="rounded-[12px] border border-brand-line bg-brand-soft p-3.5">
+          <p className="text-[12.5px] font-bold text-brand">Saran tindakan dari sumber</p>
+          <p className="mt-1 text-[14px] leading-relaxed text-ink">{item.recommendation}</p>
+        </div>
+
+        {/* Fakta ringkas yang mudah dipindai */}
+        <div className="grid grid-cols-2 gap-2">
           {item.kind === "volcano" ? (
             <>
-              <FieldCard label="Elevasi" value={`${item.elevation_m.toLocaleString("id-ID")} m`} mono />
-              <FieldCard label="Tingkat aktivitas" value={`Level ${item.level ?? "—"} · ${item.status_label}`} />
-              <FieldCard
-                label="Radius rekomendasi sumber"
-                value={item.safe_radius_km !== null ? `${item.safe_radius_km} km dari puncak` : "Tidak dicantumkan sumber"}
-                mono={item.safe_radius_km !== null}
-                hint="Angka dari data sumber, bukan perkiraan aplikasi."
+              <FactTile
+                label="Radius rekomendasi"
+                value={item.safe_radius_km !== null ? `${item.safe_radius_km} km dari puncak` : "Belum dicantumkan"}
               />
-              <FieldCard label="Koordinat puncak" value={formatCoord(item.lat, item.lng)} mono />
+              <FactTile label="Ketinggian puncak" value={`${item.elevation_m.toLocaleString("id-ID")} mdpl`} />
             </>
           ) : null}
 
           {item.kind === "earthquake" ? (
             <>
-              <FieldCard label="Magnitudo" value={formatMagnitude(item.magnitude)} mono />
-              <FieldCard label="Kedalaman" value={`${item.depth_km.toLocaleString("id-ID")} km`} mono />
-              <FieldCard label="Wilayah episenter" value={item.region} />
-              <FieldCard label="Dirasakan" value={item.felt} />
-              <FieldCard label="Potensi tsunami" value={item.tsunami_potential} />
-              <FieldCard label="Koordinat" value={formatCoord(item.lat, item.lng)} mono />
+              <FactTile label="Kekuatan gempa" value={formatMagnitude(item.magnitude)} />
+              <FactTile label="Kedalaman" value={`${item.depth_km.toLocaleString("id-ID")} km`} />
+              <FactTile label="Dirasakan" value={item.felt} />
+              <FactTile label="Potensi tsunami" value={item.tsunami_potential} />
             </>
           ) : null}
 
           {item.kind === "tsunami" ? (
             <>
-              <FieldCard label="Wilayah pemantauan" value={item.region} />
-              <FieldCard label="Status potensi" value={item.potential} />
-              <FieldCard
-                label="Tinggi gelombang tercatat"
-                value={item.wave_height_m !== null ? `${item.wave_height_m.toLocaleString("id-ID")} m` : "Tidak tercatat"}
-                mono={item.wave_height_m !== null}
+              <FactTile label="Status potensi" value={item.potential} />
+              <FactTile
+                label="Tinggi gelombang"
+                value={item.wave_height_m !== null ? `${item.wave_height_m.toLocaleString("id-ID")} meter` : "Tidak tercatat"}
               />
-              <FieldCard label="Koordinat acuan" value={formatCoord(item.lat, item.lng)} mono />
             </>
           ) : null}
 
           {item.kind === "ground_movement" ? (
             <>
-              <FieldCard label="Jenis gerakan" value={item.movement_type} />
-              <FieldCard label="Lokasi" value={item.location} />
-              <FieldCard label="Status sumber" value={item.status_label} />
-              <FieldCard label="Koordinat" value={formatCoord(item.lat, item.lng)} mono />
+              <FactTile label="Jenis kejadian" value={item.movement_type} />
+              <FactTile label="Lokasi terdampak" value={item.location} />
             </>
           ) : null}
 
           {item.kind === "tornado" ? (
             <>
-              <FieldCard label="Kecepatan angin puncak" value={`${item.max_wind_kmh.toLocaleString("id-ID")} km/jam`} mono />
-              <FieldCard
-                label="Radius dampak sumber"
-                value={
-                  item.damage_radius_km !== null
-                    ? `${item.damage_radius_km.toLocaleString("id-ID")} km dari pusat`
-                    : "Tidak dicantumkan sumber"
-                }
-                mono={item.damage_radius_km !== null}
-                hint="Jalur puting beliung sempit, bukan zona aman melingkar."
+              <FactTile label="Kecepatan angin" value={`${item.max_wind_kmh.toLocaleString("id-ID")} km/jam`} />
+              <FactTile
+                label="Area dampak sumber"
+                value={item.damage_radius_km !== null ? `${item.damage_radius_km} km` : "Tidak dicantumkan"}
               />
-              <FieldCard label="Pergerakan pusaran" value={item.movement} />
-              <FieldCard label="Lokasi" value={item.location} />
-              <FieldCard label="Koordinat acuan" value={formatCoord(item.lat, item.lng)} mono />
             </>
           ) : null}
+        </div>
 
-          {home ? (
-            <FieldCard
-              label="Jarak dari lokasi rumah"
-              value={formatDistance(haversineKm(home, { lat: item.lat, lng: item.lng }))}
-              mono
-              hint="Garis lurus, bukan rute evakuasi."
-            />
+        <div>
+          <p className="text-[12.5px] font-bold text-ink">Keterangan kejadian</p>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-ash">{cleanDescription}</p>
+          {reportUrl ? (
+            <a
+              href={reportUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-brand underline hover:text-brand-hover"
+            >
+              Baca laporan resmi PVMBG <ExternalLink size={12} aria-hidden />
+            </a>
           ) : null}
-        </FieldGrid>
-
-        <div className="mt-2 border-t border-line pt-2">
-          <p className="eyebrow">Keterangan sumber</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink">{item.description}</p>
-          <div className="mt-2 border-l-2 border-ink pl-2">
-            <p className="eyebrow">Rekomendasi sumber</p>
-            <p className="mt-0.5 text-[13px] leading-relaxed text-ash">{item.recommendation}</p>
-          </div>
           {item.kind === "tornado" ? (
-            <p className="mt-2 border border-line bg-canvas px-2 py-1.5 text-[10px] leading-snug text-ash">
-              Pemantauan cuaca resmi berada di BMKG. Lapisan puting beliung ini adalah data demonstrasi, bukan peringatan
-              resmi.
+            <p className="mt-2 rounded-[10px] border border-line bg-inset px-3 py-2 text-[12px] text-ash">
+              Pemantauan cuaca resmi berada di BMKG. Informasi puting beliung ini adalah data demonstrasi.
             </p>
           ) : null}
         </div>
 
-        <p className="mt-2 flex items-start gap-1 text-[10px] leading-snug text-ash">
-          <MoveUpRight size={11} className="mt-0.5 shrink-0" aria-hidden />
-          Status dan tingkat ditampilkan persis dari data sumber. Aplikasi tidak mengubah atau memprakirakan status.
+        {/* Tombol aksi jelas & besar */}
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Link
+            href={`/panduan#${item.kind}`}
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-brand bg-brand px-3.5 text-[13.5px] font-semibold text-brand-fg transition-colors hover:bg-brand-hover"
+          >
+            <BookOpen size={15} aria-hidden /> Panduan Selamat
+          </Link>
+          <button
+            type="button"
+            onClick={() => void copySummary()}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface px-3.5 text-[13.5px] font-semibold text-ink transition-colors hover:border-brand/50 hover:bg-inset"
+          >
+            {copied ? <Check size={15} className="text-hazard-1" aria-hidden /> : <Share2 size={15} aria-hidden />}
+            {copied ? "Tersalin" : "Bagikan"}
+          </button>
+          <a
+            href={osmUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label={`Buka lokasi ${item.name} di OpenStreetMap (tab baru)`}
+            className="inline-flex min-h-11 items-center justify-center gap-1 rounded-[10px] border border-line bg-surface px-3 text-[13px] font-semibold text-ash transition-colors hover:border-brand/50 hover:text-ink"
+          >
+            Peta <ExternalLink size={13} aria-hidden />
+          </a>
+        </div>
+
+        <p className="border-t border-line pt-2.5 text-[11.5px] leading-snug text-ash">
+          Koordinat: <span className="mono-num text-ink">{formatCoord(item.lat, item.lng)}</span> · Status ditampilkan
+          apa adanya dari sumber data.
         </p>
       </div>
     </article>
