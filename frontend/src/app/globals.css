@@ -31,30 +31,30 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --loka-canvas: #161513;
-  --loka-surface: #1f1e1b;
-  --loka-inset: #282622;
-  --loka-line: #35332d;
-  --loka-ink: #eae6df;
-  --loka-ink-hover: #f5f2ec;
-  --loka-ash: #aba59b;
+  --loka-canvas: #16181a;
+  --loka-surface: #202326;
+  --loka-inset: #282c30;
+  --loka-line: #34393e;
+  --loka-ink: #f0f2f4;
+  --loka-ink-hover: #ffffff;
+  --loka-ash: #a3abb3;
 
-  --loka-brand: #7bafa8;
-  --loka-brand-hover: #90c2bb;
-  --loka-brand-fg: #161513;
-  --loka-brand-soft: #1d2927;
-  --loka-brand-line: #2f4542;
+  --loka-brand: #34d399;
+  --loka-brand-hover: #4adea8;
+  --loka-brand-fg: #0e1a15;
+  --loka-brand-soft: #172b24;
+  --loka-brand-line: #254d3e;
 
-  --loka-hazard-1: #7bc48b;
-  --loka-hazard-2: #e5b869;
-  --loka-hazard-3: #e8925e;
-  --loka-hazard-4: #e57a7a;
+  --loka-hazard-1: #34d399;
+  --loka-hazard-2: #fbbf24;
+  --loka-hazard-3: #fb923c;
+  --loka-hazard-4: #f87171;
 
-  --loka-tone-danger: #2c1919;
-  --loka-tone-warning: #292215;
-  --loka-tone-success: #18241c;
-  --loka-map-bg: #1c1b18;
-  --loka-shadow: 0 2px 6px rgba(0, 0, 0, 0.34), 0 10px 28px rgba(0, 0, 0, 0.28);
+  --loka-tone-danger: #2e1a1c;
+  --loka-tone-warning: #2d2614;
+  --loka-tone-success: #172b24;
+  --loka-map-bg: #1b1e21;
+  --loka-shadow: 0 2px 6px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.26);
 }
 
 @theme inline {
@@ -270,7 +270,7 @@ dialog.loka-dialog::backdrop {
   filter: invert(0.92);
 }
 [data-theme="dark"] .maplibregl-canvas {
-  filter: brightness(0.86) contrast(1.03) saturate(0.82) sepia(0.08);
+  filter: brightness(0.86) contrast(1.05) saturate(0.92);
 }
 .maplibregl-ctrl-group button + button {
   border-top: 1px solid var(--loka-line) !important;

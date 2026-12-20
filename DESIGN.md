@@ -18,15 +18,15 @@
 - `--loka-brand-soft`: `#EAF4F6` (Soft teal tint for active nav & recommendations)
 - Semantic severity: Level I `#15803D`, Level II `#9A3412`, Level III `#C2410C`, Level IV `#B91C1C` (all >= 4.5:1 on paired tinted surfaces).
 
-### Dark Mode (Warm Volcanic Basalt)
-- `--loka-canvas`: `#161513` (Warm volcanic basalt ground, low glare)
-- `--loka-surface`: `#1F1E1B` (Elevated warm stone card)
-- `--loka-inset`: `#282622` (Nested warm tile surface)
-- `--loka-line`: `#35332D` (Soft warm border)
-- `--loka-ink`: `#EAE6DF` (Warm cream text, 13.40:1 on surface)
-- `--loka-ash`: `#ABA59B` (Warm stone secondary text, 6.82:1 on surface)
-- `--loka-brand`: `#7BAFA8` (Calm desaturated sage-teal, 7.42:1 with `#161513`; zero neon)
-- Semantic severity (muted earth tones): Level I `#7BC48B`, Level II `#E5B869`, Level III `#E8925E`, Level IV `#E57A7A` (all >= 5.8:1).
+### Dark Mode (Graphite Netral + Hijau Zamrud Kalem)
+- `--loka-canvas`: `#16181A` (Neutral dark graphite ground)
+- `--loka-surface`: `#202326` (Elevated graphite card)
+- `--loka-inset`: `#282C30` (Nested input/tile surface)
+- `--loka-line`: `#34393E` (Crisp neutral hairline border)
+- `--loka-ink`: `#F0F2F4` (Clean off-white text)
+- `--loka-ash`: `#A3ABB3` (Balanced neutral slate secondary text)
+- `--loka-brand`: `#34D399` (Calm emerald accent with `#0E1A15` foreground, `#172B24` soft tint)
+- Semantic severity: Level I `#34D399`, Level II `#FBBF24`, Level III `#FB923C`, Level IV `#F87171`.
 
 ## Typography
 - **Headings:** `Plus Jakarta Sans` (friendly geometric humanist sans, `-0.02em` tracking).
