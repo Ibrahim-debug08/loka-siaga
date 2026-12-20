@@ -18,15 +18,15 @@
 - `--loka-brand-soft`: `#EAF4F6` (Soft teal tint for active nav & recommendations)
 - Semantic severity: Level I `#15803D`, Level II `#9A3412`, Level III `#C2410C`, Level IV `#B91C1C` (all >= 4.5:1 on paired tinted surfaces).
 
-### Dark Mode (Graphite Netral + Hijau Zamrud Kalem)
-- `--loka-canvas`: `#16181A` (Neutral dark graphite ground)
-- `--loka-surface`: `#202326` (Elevated graphite card)
-- `--loka-inset`: `#282C30` (Nested input/tile surface)
-- `--loka-line`: `#34393E` (Crisp neutral hairline border)
-- `--loka-ink`: `#F0F2F4` (Clean off-white text)
-- `--loka-ash`: `#A3ABB3` (Balanced neutral slate secondary text)
-- `--loka-brand`: `#34D399` (Calm emerald accent with `#0E1A15` foreground, `#172B24` soft tint)
-- Semantic severity: Level I `#34D399`, Level II `#FBBF24`, Level III `#FB923C`, Level IV `#F87171`.
+### Dark Mode (Monokrom Grafit Bersih)
+- `--loka-canvas`: `#141517` (Neutral dark graphite ground)
+- `--loka-surface`: `#1D1F22` (Elevated graphite card)
+- `--loka-inset`: `#26292D` (Nested input/tile surface)
+- `--loka-line`: `#32363B` (Crisp neutral border)
+- `--loka-ink`: `#F4F4F5` (Clean off-white text)
+- `--loka-ash`: `#A1A7B0` (Balanced neutral secondary text)
+- `--loka-brand`: `#F4F4F5` with `#141517` foreground (pure monochrome chrome; color reserved strictly for hazard status)
+- Semantic severity: Level I `#4ADE80`, Level II `#FBBF24`, Level III `#FB923C`, Level IV `#F87171`.
 
 ## Typography
 - **Headings:** `Plus Jakarta Sans` (friendly geometric humanist sans, `-0.02em` tracking).

@@ -31,30 +31,30 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --loka-canvas: #16181a;
-  --loka-surface: #202326;
-  --loka-inset: #282c30;
-  --loka-line: #34393e;
-  --loka-ink: #f0f2f4;
+  --loka-canvas: #141517;
+  --loka-surface: #1d1f22;
+  --loka-inset: #26292d;
+  --loka-line: #32363b;
+  --loka-ink: #f4f4f5;
   --loka-ink-hover: #ffffff;
-  --loka-ash: #a3abb3;
+  --loka-ash: #a1a7b0;
 
-  --loka-brand: #34d399;
-  --loka-brand-hover: #4adea8;
-  --loka-brand-fg: #0e1a15;
-  --loka-brand-soft: #172b24;
-  --loka-brand-line: #254d3e;
+  --loka-brand: #f4f4f5;
+  --loka-brand-hover: #e4e4e7;
+  --loka-brand-fg: #141517;
+  --loka-brand-soft: #26292d;
+  --loka-brand-line: #3f444b;
 
-  --loka-hazard-1: #34d399;
+  --loka-hazard-1: #4ade80;
   --loka-hazard-2: #fbbf24;
   --loka-hazard-3: #fb923c;
   --loka-hazard-4: #f87171;
 
-  --loka-tone-danger: #2e1a1c;
-  --loka-tone-warning: #2d2614;
-  --loka-tone-success: #172b24;
-  --loka-map-bg: #1b1e21;
-  --loka-shadow: 0 2px 6px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.26);
+  --loka-tone-danger: #2c191b;
+  --loka-tone-warning: #2b2414;
+  --loka-tone-success: #16291e;
+  --loka-map-bg: #1a1c1f;
+  --loka-shadow: 0 2px 6px rgba(0, 0, 0, 0.34), 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
 @theme inline {
