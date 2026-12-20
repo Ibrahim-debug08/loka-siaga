@@ -8,7 +8,8 @@ import { HazardResponseSchema } from "@loka/shared";
 import { Check, Copy, Download, Printer, Save } from "lucide-react";
 import { useHomeLocation } from "@/lib/use-home";
 import { formatCoord, formatDateTimeWib } from "@/lib/format";
-import { BAG_ITEMS, EMERGENCY_NUMBERS } from "@/data/sop";
+import { BAG_ITEMS } from "@/data/sop";
+import { readCustomLocalNumbers, resolveEmergencyContacts, type CustomLocalNumbers } from "@/data/local-emergency";
 import { readJson, STORAGE_KEYS, writeJson } from "@/lib/storage";
 import { AlertNote, Field, TextInput, buttonClass } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
@@ -31,6 +32,7 @@ export function KartuSiaga() {
   const { home, loaded } = useHomeLocation();
   const [card, setCard] = useState<FamilyCard>(EMPTY);
   const [bagState, setBagState] = useState<BagSnapshot>({});
+  const [customNumbers, setCustomNumbers] = useState<CustomLocalNumbers>({ desaOrBpbd: "", puskesmas: "" });
   const [inkSaver, setInkSaver] = useState(false);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -44,6 +46,7 @@ export function KartuSiaga() {
       if (saved && typeof saved === "object") setCard({ ...EMPTY, ...saved });
       const savedBag = readJson<BagSnapshot>(STORAGE_KEYS.bag);
       if (savedBag && typeof savedBag === "object") setBagState(savedBag);
+      setCustomNumbers(readCustomLocalNumbers());
     };
     loadLocal();
     const raw = readJson<unknown>(STORAGE_KEYS.hazardSnapshot);
@@ -55,6 +58,7 @@ export function KartuSiaga() {
     const onStorage = () => {
       const savedBag = readJson<BagSnapshot>(STORAGE_KEYS.bag);
       if (savedBag && typeof savedBag === "object") setBagState(savedBag);
+      setCustomNumbers(readCustomLocalNumbers());
     };
     window.addEventListener("loka:storage", onStorage);
     return () => window.removeEventListener("loka:storage", onStorage);
@@ -68,6 +72,19 @@ export function KartuSiaga() {
   const packedCount = useMemo(
     () => allBagItems.filter((item) => Boolean(bagState.checked?.[item])).length,
     [allBagItems, bagState.checked],
+  );
+
+  const { contacts: resolvedEmergency } = useMemo(
+    () => resolveEmergencyContacts(home, customNumbers),
+    [home, customNumbers],
+  );
+  const printNumbers = useMemo(
+    () => [
+      resolvedEmergency[0]!,
+      resolvedEmergency[4]!,
+      resolvedEmergency[5]!,
+    ],
+    [resolvedEmergency],
   );
 
   const filledCoreCount = [
@@ -334,8 +351,8 @@ export function KartuSiaga() {
           </div>
 
           <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[#d4cfc3] pt-2">
-            {EMERGENCY_NUMBERS.map((entry) => (
-              <div key={entry.label}>
+            {printNumbers.map((entry) => (
+              <div key={entry.id}>
                 <p className="font-mono text-[7px] uppercase leading-tight tracking-wide text-[#57534e]">{entry.label}</p>
                 <p className="mono-num text-[11px] font-semibold">{entry.value}</p>
               </div>

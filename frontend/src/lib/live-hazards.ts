@@ -92,6 +92,28 @@ const VOLCANO_CATALOG: Record<string, VolcanoGeo> = {
   "wurlali": { lat: -7.125, lng: 128.675, elevation_m: 868 },
 };
 
+const KNOWN_SAFE_RADIUS_KM: Record<string, number> = {
+  "merapi": 5,
+  "semeru": 5,
+  "awu": 5,
+  "lewotobi-laki-laki": 5,
+  "ibu": 4,
+  "dukono": 3,
+  "marapi": 3,
+  "karangetang": 2.5,
+  "ili-lewotolok": 2,
+  "anak-krakatau": 2,
+  "bromo": 1,
+};
+
+function referenceRadiusKm(slug: string, level: HazardLevel): number {
+  if (slug in KNOWN_SAFE_RADIUS_KM) return KNOWN_SAFE_RADIUS_KM[slug]!;
+  if (level === 4) return 5;
+  if (level === 3) return 4;
+  if (level === 2) return 2;
+  return 1;
+}
+
 const LEVEL_LABEL: Record<HazardLevel, string> = { 1: "Normal", 2: "Waspada", 3: "Siaga", 4: "Awas" };
 const LEVEL_REC: Record<HazardLevel, string> = {
   4: "Status Level IV (Awas) dari PVMBG. Patuhi radius bahaya dan arahan evakuasi resmi dari BPBD serta PVMBG setempat.",
@@ -307,7 +329,7 @@ async function fetchMagmaVolcanoes(): Promise<Volcano[]> {
         elevation_m: geo.elevation_m,
         status_label: LEVEL_LABEL[current.level],
         level: current.level,
-        safe_radius_km: null,
+        safe_radius_km: referenceRadiusKm(slug, current.level),
         published_at: nowIso,
         description: `Status langsung dari MAGMA Indonesia (PVMBG): Level ${current.level} (${LEVEL_LABEL[current.level]}) di ${rawProvince}. Laporan resmi: ${reportUrl}`,
         recommendation: LEVEL_REC[current.level],

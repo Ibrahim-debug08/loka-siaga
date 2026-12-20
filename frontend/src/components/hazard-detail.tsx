@@ -52,6 +52,32 @@ export function HazardDetail({
 
   const osmUrl = `https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=12/${item.lat}/${item.lng}`;
   const homeKm = home ? haversineKm(home, { lat: item.lat, lng: item.lng }) : null;
+  const activeRadiusKm =
+    item.kind === "volcano"
+      ? item.safe_radius_km
+      : item.kind === "tornado"
+        ? item.damage_radius_km
+        : null;
+  const radiusAssessment =
+    homeKm !== null && activeRadiusKm !== null && activeRadiusKm > 0
+      ? homeKm <= activeRadiusKm
+        ? {
+            tone: "border-hazard-4/45 bg-tone-danger text-hazard-4",
+            title: "Rumah di dalam radius acuan bahaya",
+            text: `Jarak rumah Anda ${formatDistance(homeKm)} (batas acuan ${activeRadiusKm} km). Segera ikuti arahan evakuasi BPBD dan PVMBG.`,
+          }
+        : homeKm <= activeRadiusKm * 2.5
+          ? {
+              tone: "border-hazard-2/45 bg-tone-warning text-hazard-2",
+              title: "Rumah dekat dari batas radius acuan",
+              text: `Jarak rumah Anda ${formatDistance(homeKm)} (batas acuan ${activeRadiusKm} km). Siapkan tas siaga dan pantau laporan terbaru.`,
+            }
+          : {
+              tone: "border-hazard-1/40 bg-tone-success text-hazard-1",
+              title: "Rumah di luar radius acuan bahaya",
+              text: `Jarak rumah Anda ${formatDistance(homeKm)} (batas acuan ${activeRadiusKm} km). Tetap pantau informasi resmi secara berkala.`,
+            }
+      : null;
   const reportMatch = item.description.match(/https:\/\/magma\.esdm\.go\.id\/v1\/[^\s]+/);
   const reportUrl = reportMatch ? reportMatch[0] : null;
   const cleanDescription = reportUrl
@@ -152,6 +178,13 @@ export function HazardDetail({
       </header>
 
       <div className="space-y-3.5 px-4 py-3.5">
+        {radiusAssessment ? (
+          <div className={`rounded-[12px] border p-3.5 ${radiusAssessment.tone}`}>
+            <p className="text-[12.5px] font-bold">{radiusAssessment.title}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-ink">{radiusAssessment.text}</p>
+          </div>
+        ) : null}
+
         {/* Prioritas utama bagi orang umum: apa yang harus dilakukan */}
         <div className="rounded-[12px] border border-brand-line bg-brand-soft p-3.5">
           <p className="text-[12.5px] font-bold text-brand">Saran tindakan dari sumber</p>
@@ -163,8 +196,9 @@ export function HazardDetail({
           {item.kind === "volcano" ? (
             <>
               <FactTile
-                label="Radius rekomendasi"
-                value={item.safe_radius_km !== null ? `${item.safe_radius_km} km dari puncak` : "Belum dicantumkan"}
+                label="Radius acuan aman"
+                value={item.safe_radius_km !== null ? `${item.safe_radius_km} km dari puncak` : "Ikuti laporan PVMBG"}
+                hint="Acuan umum PVMBG"
               />
               <FactTile label="Ketinggian puncak" value={`${item.elevation_m.toLocaleString("id-ID")} mdpl`} />
             </>

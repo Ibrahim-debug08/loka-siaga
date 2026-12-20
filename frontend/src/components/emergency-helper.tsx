@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { HazardKind } from "@loka/shared";
 import { HAZARD_KIND_LABEL, HAZARD_KINDS } from "@loka/shared";
 import { BookOpen, Phone, ShieldAlert, X } from "lucide-react";
-import { EMERGENCY_NUMBERS, HAZARD_SOP } from "@/data/sop";
+import { HAZARD_SOP } from "@/data/sop";
+import { readCustomLocalNumbers, resolveEmergencyContacts, type CustomLocalNumbers } from "@/data/local-emergency";
+import { useHomeLocation } from "@/lib/use-home";
 import { HazardKindGlyph } from "./hazard-kind-glyph";
 import { buttonClass } from "./ui";
 
@@ -19,7 +21,21 @@ const FRIENDLY_KIND: Record<HazardKind, string> = {
 
 export function EmergencyHelper() {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const { home } = useHomeLocation();
   const [activeKind, setActiveKind] = useState<HazardKind>("earthquake");
+  const [customNumbers, setCustomNumbers] = useState<CustomLocalNumbers>({ desaOrBpbd: "", puskesmas: "" });
+
+  useEffect(() => {
+    const sync = () => setCustomNumbers(readCustomLocalNumbers());
+    sync();
+    window.addEventListener("loka:storage", sync);
+    return () => window.removeEventListener("loka:storage", sync);
+  }, []);
+
+  const { regionName, contacts } = useMemo(
+    () => resolveEmergencyContacts(home, customNumbers),
+    [home, customNumbers],
+  );
 
   const openModal = () => {
     if (dialogRef.current && !dialogRef.current.open) {
@@ -131,14 +147,16 @@ export function EmergencyHelper() {
             </div>
 
             <div>
-              <p className="mb-2 text-[13px] font-bold text-ink">2. Hubungi petugas darurat</p>
+              <p className="mb-2 text-[13px] font-bold text-ink">
+                2. Hubungi petugas darurat{regionName ? ` (${regionName})` : ""}
+              </p>
               <div className="grid gap-2 sm:grid-cols-2">
-                {EMERGENCY_NUMBERS.map((entry) => {
+                {contacts.map((entry) => {
                   const digits = entry.value.replace(/[^0-9+]/g, "");
                   const callable = digits.length >= 3;
                   return (
                     <div
-                      key={entry.label}
+                      key={entry.id}
                       className="flex items-center justify-between gap-2 rounded-[12px] border border-line bg-surface px-3.5 py-2.5"
                     >
                       <div className="min-w-0">

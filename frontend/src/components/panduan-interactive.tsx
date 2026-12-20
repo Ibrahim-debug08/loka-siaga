@@ -3,8 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import type { HazardKind } from "@loka/shared";
 import { HAZARD_KIND_LABEL, HAZARD_KINDS } from "@loka/shared";
-import { CalendarCheck, Check, Copy, Phone, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
-import { BAG_ITEMS, EMERGENCY_NUMBERS, HAZARD_SOP } from "@/data/sop";
+import { CalendarCheck, Check, Copy, LocateFixed, Phone, Plus, RotateCcw, Save, Search, Trash2 } from "lucide-react";
+import { BAG_ITEMS, HAZARD_SOP } from "@/data/sop";
+import {
+  readCustomLocalNumbers,
+  resolveEmergencyContacts,
+  saveCustomLocalNumbers,
+  type CustomLocalNumbers,
+} from "@/data/local-emergency";
+import { useHomeLocation } from "@/lib/use-home";
 import { readJson, STORAGE_KEYS, writeJson } from "@/lib/storage";
 import { HazardKindGlyph } from "./hazard-kind-glyph";
 import { EmptyState, TextInput, buttonClass } from "./ui";
@@ -45,12 +52,16 @@ function nextAuditDateLabel(iso: string): string {
 }
 
 export function PanduanInteractive() {
+  const { home, setHome } = useHomeLocation();
   const [selectedKind, setSelectedKind] = useState<"all" | HazardKind>("all");
   const [phaseFilter, setPhaseFilter] = useState<PhaseFilter>("all");
   const [query, setQuery] = useState("");
   const [bag, setBag] = useState<BagState>(DEFAULT_BAG);
   const [newItem, setNewItem] = useState("");
   const [copiedPhone, setCopiedPhone] = useState<string | null>(null);
+  const [customNumbers, setCustomNumbers] = useState<CustomLocalNumbers>({ desaOrBpbd: "", puskesmas: "" });
+  const [editingNumbers, setEditingNumbers] = useState(false);
+  const [geoBusy, setGeoBusy] = useState(false);
 
   useEffect(() => {
     const saved = readJson<BagState>(STORAGE_KEYS.bag);
@@ -61,7 +72,32 @@ export function PanduanInteractive() {
         lastAuditIso: typeof saved.lastAuditIso === "string" ? saved.lastAuditIso : null,
       });
     }
+    setCustomNumbers(readCustomLocalNumbers());
   }, []);
+
+  const { regionName, contacts: emergencyContacts } = useMemo(
+    () => resolveEmergencyContacts(home, customNumbers),
+    [home, customNumbers],
+  );
+
+  const detectLocationForNumbers = () => {
+    if (!("geolocation" in navigator)) return;
+    setGeoBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setHome({ lat: pos.coords.latitude, lng: pos.coords.longitude }, "Lokasi Saya");
+        setGeoBusy(false);
+      },
+      () => setGeoBusy(false),
+      { enableHighAccuracy: true, timeout: 10_000 },
+    );
+  };
+
+  const handleSaveCustomNumbers = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveCustomLocalNumbers(customNumbers);
+    setEditingNumbers(false);
+  };
 
   const persistBag = (next: BagState) => {
     setBag(next);
@@ -455,25 +491,86 @@ export function PanduanInteractive() {
         </div>
       </section>
 
-      {/* Nomor Darurat */}
+      {/* Nomor Darurat Otomatis Sesuai Wilayah */}
       <section className="panel overflow-hidden">
-        <header className="border-b border-line px-4 py-3">
-          <h2 className="font-heading text-lg font-extrabold text-ink">Nomor Darurat Penting</h2>
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5">
+          <div>
+            <h2 className="font-heading text-lg font-extrabold text-ink">
+              Nomor Darurat Penting{regionName ? ` · ${regionName}` : ""}
+            </h2>
+            <p className="mt-0.5 text-[12.5px] text-ash">
+              {regionName
+                ? `Nomor BPBD & layanan darurat disesuaikan otomatis dengan wilayah terdekat dari ${home?.label ?? "lokasi Anda"}.`
+                : "Aktifkan lokasi untuk menampilkan nomor BPBD provinsi terdekat secara otomatis."}
+            </p>
+          </div>
+          <div className="no-print flex flex-wrap gap-1.5">
+            {!home ? (
+              <button
+                type="button"
+                onClick={detectLocationForNumbers}
+                disabled={geoBusy}
+                className={buttonClass("primary", "min-h-9 px-3 text-[12px]")}
+              >
+                <LocateFixed size={13} aria-hidden /> {geoBusy ? "Mencari…" : "Deteksi nomor lokal"}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setEditingNumbers((v) => !v)}
+              className={buttonClass("secondary", "min-h-9 px-3 text-[12px]")}
+            >
+              {editingNumbers ? "Tutup ubah" : "Ubah nomor desa / Puskesmas"}
+            </button>
+          </div>
         </header>
+
+        {editingNumbers ? (
+          <form
+            onSubmit={handleSaveCustomNumbers}
+            className="no-print grid gap-2.5 border-b border-line bg-inset/60 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          >
+            <label className="block">
+              <span className="mb-1 block text-[12px] font-semibold text-ink">Nomor BPBD / Kantor Desa lokal</span>
+              <TextInput
+                value={customNumbers.desaOrBpbd}
+                onChange={(e) => setCustomNumbers((prev) => ({ ...prev, desaOrBpbd: e.target.value }))}
+                placeholder="Kosongkan untuk pakai nomor BPBD otomatis"
+                maxLength={40}
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[12px] font-semibold text-ink">Nomor Puskesmas / Klinik terdekat</span>
+              <TextInput
+                value={customNumbers.puskesmas}
+                onChange={(e) => setCustomNumbers((prev) => ({ ...prev, puskesmas: e.target.value }))}
+                placeholder="Kosongkan untuk pakai PSC 119 otomatis"
+                maxLength={40}
+              />
+            </label>
+            <button type="submit" className={buttonClass("primary", "min-h-11 px-4 text-[13px]")}>
+              <Save size={14} aria-hidden /> Simpan
+            </button>
+          </form>
+        ) : null}
+
         <div className="grid gap-2.5 p-4 sm:grid-cols-2">
-          {EMERGENCY_NUMBERS.map((entry) => {
+          {emergencyContacts.map((entry) => {
             const digits = entry.value.replace(/[^0-9+]/g, "");
             const callable = digits.length >= 3;
             return (
               <div
-                key={entry.label}
-                className="flex items-center justify-between gap-3 rounded-[12px] border border-line bg-canvas px-3.5 py-3"
+                key={entry.id}
+                className={`flex items-center justify-between gap-3 rounded-[12px] border px-3.5 py-3 ${
+                  entry.isRegional ? "border-brand-line bg-brand-soft/45" : "border-line bg-canvas"
+                }`}
               >
-                <div>
-                  <p className="text-[12.5px] font-medium text-ash">{entry.label}</p>
+                <div className="min-w-0">
+                  <p className="truncate text-[12.5px] font-semibold text-ink">{entry.label}</p>
                   <p className="mono-num font-heading text-lg font-extrabold text-ink">{entry.value}</p>
+                  {entry.note ? <p className="truncate text-[11px] text-ash">{entry.note}</p> : null}
                 </div>
-                <div className="no-print flex items-center gap-1.5">
+                <div className="no-print flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => void copyPhone(entry.value)}
