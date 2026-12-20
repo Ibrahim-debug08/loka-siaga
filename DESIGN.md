@@ -18,12 +18,15 @@
 - `--loka-brand-soft`: `#EAF4F6` (Soft teal tint for active nav & recommendations)
 - Semantic severity: Level I `#15803D`, Level II `#9A3412`, Level III `#C2410C`, Level IV `#B91C1C` (all >= 4.5:1 on paired tinted surfaces).
 
-### Dark Mode (Night Field)
-- `--loka-canvas`: `#0E171A` (Deep oceanic slate)
-- `--loka-surface`: `#152226` (Elevated dark card)
-- `--loka-ink`: `#EEF3F4` (14.56:1 on surface)
-- `--loka-ash`: `#9FB3B9` (7.47:1 on surface)
-- `--loka-brand`: `#5EEAD4` (Luminous teal, 12.28:1 with `#0E171A`)
+### Dark Mode (Warm Volcanic Basalt)
+- `--loka-canvas`: `#161513` (Warm volcanic basalt ground, low glare)
+- `--loka-surface`: `#1F1E1B` (Elevated warm stone card)
+- `--loka-inset`: `#282622` (Nested warm tile surface)
+- `--loka-line`: `#35332D` (Soft warm border)
+- `--loka-ink`: `#EAE6DF` (Warm cream text, 13.40:1 on surface)
+- `--loka-ash`: `#ABA59B` (Warm stone secondary text, 6.82:1 on surface)
+- `--loka-brand`: `#7BAFA8` (Calm desaturated sage-teal, 7.42:1 with `#161513`; zero neon)
+- Semantic severity (muted earth tones): Level I `#7BC48B`, Level II `#E5B869`, Level III `#E8925E`, Level IV `#E57A7A` (all >= 5.8:1).
 
 ## Typography
 - **Headings:** `Plus Jakarta Sans` (friendly geometric humanist sans, `-0.02em` tracking).

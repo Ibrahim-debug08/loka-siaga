@@ -139,7 +139,7 @@ function HazardFilters({
         onClick={onTogglePoskos}
         className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition-colors lg:min-h-8 ${
           showPoskos
-            ? "border-hazard-1 bg-hazard-1 !text-white"
+            ? "border-hazard-1 bg-hazard-1 !text-brand-fg"
             : "border-transparent bg-transparent text-ash hover:bg-inset hover:text-ink"
         }`}
       >
