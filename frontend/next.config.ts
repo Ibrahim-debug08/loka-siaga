@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
-const backend = process.env.BACKEND_INTERNAL_URL ?? (process.env.VERCEL ? "" : "http://127.0.0.1:4000");
+const isManagedHost = Boolean(process.env.VERCEL || process.env.RENDER || process.env.NETLIFY);
+const backend = process.env.BACKEND_INTERNAL_URL ?? (isManagedHost ? "" : "http://127.0.0.1:4000");
 
 const csp = [
   "default-src 'self'",

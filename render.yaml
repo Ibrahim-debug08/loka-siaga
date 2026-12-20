@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: loka-siaga
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && npm run build:shared && npm run build --workspace @loka/frontend
+    startCommand: npm run start --workspace @loka/frontend -- -H 0.0.0.0 -p $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: NODE_ENV
+        value: production
